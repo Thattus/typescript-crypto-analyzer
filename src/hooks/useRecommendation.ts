@@ -1,13 +1,17 @@
+
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export interface RecommendationItem {
-    [key: string]: number | string; // para dia, mes, año
     tendencia: string;
     recomendacion: string;
     justificacion: string;
+    dia?: number;
+    mes?: number;
+    año?: number;
+    error?: string;
 }
 export type RecommendationData = RecommendationItem[];
 
@@ -46,11 +50,15 @@ const validateRecommendationData = (data: any): data is RecommendationData => {
     if (data.length === 0) return true; // Empty array is valid
 
     return data.every(item => 
-        item &&
-        typeof item.tendencia === 'string' &&
-        typeof item.recomendacion === 'string' &&
-        typeof item.justificacion === 'string' &&
-        (item.dia !== undefined || item.mes !== undefined || item.año !== undefined)
+        item && (
+            item.error ||
+            (
+                typeof item.tendencia === 'string' &&
+                typeof item.recomendacion === 'string' &&
+                typeof item.justificacion === 'string' &&
+                (item.dia !== undefined || item.mes !== undefined || item.año !== undefined)
+            )
+        )
     );
 };
 

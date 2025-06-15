@@ -1,3 +1,4 @@
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { TermRecommendation, RecommendationItem } from "@/hooks/useRecommendation";
 
@@ -106,12 +107,24 @@ const AnalysisDisplay = ({ recommendation }: AnalysisDisplayProps) => {
     return (
         <div className="space-y-3" role="region" aria-label="Análisis de recomendación">
             {data.map((item, index) => {
+                if (item.error) {
+                    return (
+                        <div key={`${index}-error`} className="p-3 border rounded-lg space-y-2 text-sm bg-destructive/10 border-destructive/50 shadow-sm">
+                            <div className="flex justify-between items-center">
+                                <span className="font-bold text-base text-destructive">Error de Análisis</span>
+                            </div>
+                            <p className="text-sm text-destructive-foreground">{sanitizeText(item.justificacion)}</p>
+                            <p className="text-xs text-muted-foreground mt-1 italic">{item.error}</p>
+                        </div>
+                    );
+                }
+
                 const [label, key] = getPeriodKeyAndLabel(item);
-                const color = getRecColor(item.recomendacion as string);
+                const color = getRecColor(item.recomendacion);
                 
-                const tendencia = sanitizeText(item.tendencia as string);
-                const recomendacion = sanitizeText(item.recomendacion as string);
-                const justificacion = sanitizeText(item.justificacion as string);
+                const tendencia = sanitizeText(item.tendencia);
+                const recomendacion = sanitizeText(item.recomendacion);
+                const justificacion = sanitizeText(item.justificacion);
                 
                 return (
                     <div key={`${key}-${index}`} className="p-3 border rounded-lg space-y-2 text-sm bg-background/50 shadow-sm">
