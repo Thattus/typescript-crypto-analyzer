@@ -110,7 +110,7 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'mistralai/mistral-7b-instruct',
+        model: 'anthropic/claude-3.5-sonnet',
         messages: [
           { role: 'user', content: prompt }
         ],
