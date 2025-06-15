@@ -8,7 +8,8 @@ import WhaleMetricsCards from "@/components/dashboard/WhaleMetricsCards";
 import { useWhaleData } from "@/hooks/useWhaleData";
 import { useAsset } from "@/context/AssetContext";
 import { useBinanceTickerCache } from "@/hooks/useBinanceCache";
-import { RecommendationTabProvider, useRecommendationTab } from "@/context/RecommendationTabContext";
+import { RecommendationTabProvider } from "@/context/RecommendationTabContext";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 const assetToSymbol = (asset: "ETH" | "BTC") =>
   asset === "BTC" ? "BTCUSDT" : "ETHUSDT";
@@ -64,7 +65,11 @@ const IndexContent = () => {
           />
         </div>
 
-        <PriceHistoryChart asset={asset} />
+        <div className="sm:col-span-2 lg:col-span-4">
+          <ErrorBoundary>
+            <PriceHistoryChart asset={asset} />
+          </ErrorBoundary>
+        </div>
       </main>
     </div>
   );

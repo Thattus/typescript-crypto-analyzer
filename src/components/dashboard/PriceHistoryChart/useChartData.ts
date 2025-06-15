@@ -1,22 +1,10 @@
-
 import { useState, useMemo, useCallback } from "react";
-import { ChartTimeRange, AssetSymbol, ChartDataState, BinancePriceData, isValidAssetSymbol, isValidTimeRange } from "./types";
+import { ChartTimeRange, AssetSymbol, ChartDataState, isValidAssetSymbol, isValidTimeRange } from "./types";
 import { BINANCE_INTERVAL_CONFIGURATIONS } from "./constants";
-import { convertAssetToTradingSymbol } from "./utils";
+import { convertAssetToTradingSymbol, transformKlineDataToPriceData } from "./utils";
 import { useBinanceKlineCache } from "@/hooks/useBinanceCache";
 
-// Transform BinanceKlineData to BinancePriceData format
-const transformKlineDataToPriceData = (klineData: any[]): BinancePriceData[] => {
-  return klineData.map(item => ({
-    timestamp: item.date,
-    closePrice: item.close,
-    openPrice: item.open,
-    highPrice: item.high,
-    lowPrice: item.low,
-    closingPrice: item.close,
-    tradingVolume: item.volume,
-  }));
-};
+// The transformKlineDataToPriceData function has been moved to utils.ts
 
 export const useOptimizedChartData = (cryptoAsset: AssetSymbol): ChartDataState & {
   selectedTimeRange: ChartTimeRange;

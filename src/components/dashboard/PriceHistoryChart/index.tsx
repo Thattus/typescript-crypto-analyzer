@@ -40,7 +40,7 @@ const OptimizedPriceHistoryChart = memo(({ asset }: PriceHistoryChartProps) => {
   const assetDisplayName = getAssetDisplayName(asset);
 
   return (
-    <Card className="sm:col-span-2 lg:col-span-4">
+    <Card>
       <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <CardTitle>
           Historial de Precios de {assetDisplayName}

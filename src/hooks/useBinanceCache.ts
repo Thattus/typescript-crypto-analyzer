@@ -1,4 +1,3 @@
-
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -10,9 +9,8 @@ interface BinanceTickerData {
   [key: string]: any;
 }
 
-interface BinanceKlineData {
+export interface BinanceKlineData {
   date: string;
-  price: number;
   open: number;
   high: number;
   low: number;

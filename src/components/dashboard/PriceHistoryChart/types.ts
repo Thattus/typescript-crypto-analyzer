@@ -1,4 +1,3 @@
-
 export type AssetSymbol = "ETH" | "BTC";
 
 export type PriceHistoryChartProps = {
@@ -23,7 +22,6 @@ export interface BinancePriceData {
   openPrice: number;
   highPrice: number;
   lowPrice: number;
-  closingPrice: number;
   tradingVolume: number;
 }
 
@@ -65,7 +63,6 @@ export const isValidBinancePriceData = (data: any): data is BinancePriceData => 
     typeof data.openPrice === 'number' &&
     typeof data.highPrice === 'number' &&
     typeof data.lowPrice === 'number' &&
-    typeof data.closingPrice === 'number' &&
     typeof data.tradingVolume === 'number'
   );
 };

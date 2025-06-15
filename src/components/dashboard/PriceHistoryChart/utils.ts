@@ -1,5 +1,5 @@
-
-import { ChartTimeRange, AssetSymbol, isValidAssetSymbol, isValidTimeRange } from "./types";
+import { ChartTimeRange, AssetSymbol, isValidAssetSymbol, isValidTimeRange, BinancePriceData } from "./types";
+import { BinanceKlineData } from "@/hooks/useBinanceCache";
 
 export const convertAssetToTradingSymbol = (asset: AssetSymbol): string => {
   if (!isValidAssetSymbol(asset)) {
@@ -13,6 +13,17 @@ export const getAssetDisplayName = (asset: AssetSymbol): string => {
     throw new Error(`Invalid asset symbol: ${asset}`);
   }
   return asset === "BTC" ? "Bitcoin (BTC)" : "Ethereum (ETH)";
+};
+
+export const transformKlineDataToPriceData = (klineData: BinanceKlineData[]): BinancePriceData[] => {
+  return klineData.map(item => ({
+    timestamp: item.date,
+    closePrice: item.close,
+    openPrice: item.open,
+    highPrice: item.high,
+    lowPrice: item.low,
+    tradingVolume: item.volume,
+  }));
 };
 
 // Memoized formatters with descriptive names and validation
