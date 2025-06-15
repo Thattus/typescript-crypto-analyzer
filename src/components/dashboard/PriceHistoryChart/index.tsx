@@ -1,4 +1,3 @@
-
 import { useEffect, memo } from "react";
 import { toast } from "sonner";
 import {
@@ -7,14 +6,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ValidatedChartProps, isValidAssetSymbol } from "./types";
+import { PriceHistoryChartProps, isValidAssetSymbol } from "./types";
 import { CHART_ERROR_MESSAGES } from "./constants";
 import { getAssetDisplayName } from "./utils";
 import { useOptimizedChartData } from "./useChartData";
 import TimeRangeController from "./TimeRangeSelector";
 import PriceChartVisualization from "./ChartContent";
 
-const OptimizedPriceHistoryChart = memo(({ asset }: ValidatedChartProps) => {
+const OptimizedPriceHistoryChart = memo(({ asset }: PriceHistoryChartProps) => {
   // Validate props at runtime
   if (!isValidAssetSymbol(asset)) {
     throw new Error(`Invalid asset provided to PriceHistoryChart: ${asset}`);
