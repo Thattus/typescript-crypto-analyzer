@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
 const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY')
@@ -37,7 +36,7 @@ function constructPrompt(term: string, indicators: Record<string, boolean>): str
 
     return `Eres un analista experto en criptomonedas. Tu tarea es generar una recomendación de trading para Ethereum (ETH). Simula que has realizado un análisis exhaustivo para un horizonte de ${termTranslation[term] || term}, enfocándote en los siguientes indicadores: ${translatedIndicators}.
 
-Para que la simulación sea realista, tus recomendaciones deben ser variadas. No te limites a 'MANTENER'. Genera diferentes escenarios y recomendaciones (COMPRA FUERTE, COMPRAR, MANTENER, VENDER, VENTA FUERTE) basados en interpretaciones plausibles de los indicadores que te doy.
+Para que la simulación sea realista, tus recomendaciones deben ser variadas en diferentes llamadas. No te limites a 'MANTENER'. Para esta solicitud, genera UNA SOLA recomendación (COMPRA FUERTE, COMPRAR, MANTENER, VENDER, VENTA FUERTE) basada en una interpretación plausible de los indicadores que te doy.
 
 Tu respuesta DEBE ser un objeto JSON válido, sin texto adicional ni explicaciones fuera del JSON. El objeto debe tener exactamente dos claves:
 1. "recommendation": Un string que debe ser uno de los siguientes valores exactos: 'COMPRA FUERTE', 'COMPRAR', 'MANTENER', 'VENDER', 'VENTA FUERTE'.
@@ -109,7 +108,8 @@ serve(async (req) => {
       data = JSON.parse(content);
     } catch (e) {
       console.warn("Could not parse JSON directly. Attempting to extract from string.", e.message);
-      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      // Use a non-greedy regex to find the first JSON object
+      const jsonMatch = content.match(/\{[\s\S]*?\}/);
       if (jsonMatch && jsonMatch[0]) {
         try {
           data = JSON.parse(jsonMatch[0]);
