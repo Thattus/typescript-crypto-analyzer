@@ -1,6 +1,5 @@
-
-import { useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ArrowUp, ArrowDown } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -27,6 +26,10 @@ import {
 } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabaseClient";
+import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const chartData = [
   { date: "2025-06-08", price: 3450 },
@@ -64,6 +67,27 @@ const Index = () => {
       tokenomics: true,
     },
   });
+
+  const fetchBinanceData = async () => {
+    const { data, error } = await supabase.functions.invoke('binance-data');
+
+    if (error) {
+      throw new Error(error.message);
+    }
+    return data;
+  };
+
+  const { data: binanceData, isLoading, isError, error } = useQuery({
+    queryKey: ['binanceTicker'],
+    queryFn: fetchBinanceData,
+    refetchInterval: 30000, // Actualiza los datos cada 30 segundos
+  });
+
+  useEffect(() => {
+    if (isError) {
+        toast.error(`Error al obtener datos de Binance: ${error.message}`);
+    }
+  }, [isError, error]);
 
   const getShortTermRecommendation = () => {
     const { rsi, macd, movingAverages } = analysisEnabled.corto;
@@ -116,6 +140,9 @@ const Index = () => {
   const shortTermRec = getShortTermRecommendation();
   const mediumTermRec = getMediumTermRecommendation();
   const longTermRec = getLongTermRecommendation();
+
+  const priceChangePercent = binanceData ? parseFloat(binanceData.priceChangePercent) : null;
+  const isPositiveChange = priceChangePercent === null || priceChangePercent >= 0;
 
   return (
     <div className="flex flex-col min-h-screen bg-background p-4 sm:p-6 lg:p-8">
@@ -254,9 +281,15 @@ const Index = () => {
               <span className="text-muted-foreground">$</span>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold">$3,700.00</p>
+              {isLoading ? (
+                <Skeleton className="h-8 w-3/4 mt-1" />
+              ) : binanceData ? (
+                <p className="text-2xl font-bold">${parseFloat(binanceData.lastPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+              ) : (
+                <p className="text-2xl font-bold">$3,700.00</p>
+              )}
               <p className="text-xs text-muted-foreground">
-                Al {new Date().toLocaleDateString("es-ES")}
+                Datos en tiempo real de Binance
               </p>
             </CardContent>
           </Card>
@@ -264,10 +297,16 @@ const Index = () => {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Cambio en 24h</CardTitle>
-              <ArrowUp className="h-4 w-4 text-green-500" />
+              {isLoading ? <Skeleton className="h-4 w-4" /> : isPositiveChange ? <ArrowUp className="h-4 w-4 text-green-500" /> : <ArrowDown className="h-4 w-4 text-red-500" />}
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-bold text-green-500">+5.2%</p>
+              {isLoading ? (
+                <Skeleton className="h-8 w-1/2 mt-1" />
+              ) : binanceData && priceChangePercent !== null ? (
+                <p className={`text-2xl font-bold ${isPositiveChange ? 'text-green-500' : 'text-red-500'}`}>{isPositiveChange ? '+' : ''}{priceChangePercent.toFixed(2)}%</p>
+              ) : (
+                <p className="text-2xl font-bold text-green-500">+5.2%</p>
+              )}
               <p className="text-xs text-muted-foreground">
                 En comparación con ayer
               </p>
