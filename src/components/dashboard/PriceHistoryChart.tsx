@@ -41,20 +41,16 @@ const assetToName = (asset: "ETH" | "BTC") =>
 
 const timeRanges = [
   { label: "24h", value: "day" },
-  { label: "7 días", value: "week" },
-  { label: "30 días", value: "month" },
-  { label: "12 meses", value: "year" },
+  { label: "3 días", value: "threeDays" },
 ];
 
 const rangeConfig: Record<string, { interval: string; limit: number }> = {
   day: { interval: "1h", limit: 24 },
-  week: { interval: "4h", limit: 42 },
-  month: { interval: "1d", limit: 30 },
-  year: { interval: "1w", limit: 52 },
+  threeDays: { interval: "4h", limit: 18 }, // 18 intervals of 4h = 3 days
 };
 
 const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
-  const [range, setRange] = useState<"day" | "week" | "month" | "year">("month");
+  const [range, setRange] = useState<"day" | "threeDays">("threeDays");
 
   const { interval, limit } = rangeConfig[range];
   const symbol = assetToSymbol(asset);
@@ -82,20 +78,10 @@ const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
           const date = new Date(value);
           return date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
         };
-      case "week": // 4h
+      case "threeDays": // 4h
         return (value: string) => {
           const date = new Date(value);
           return `${date.getDate()}/${date.getMonth() + 1} ${date.getHours()}:00`;
-        };
-      case "month": // 1d
-        return (value: string) => {
-          const date = new Date(value);
-          return date.toLocaleDateString("es-ES", { month: 'short', day: 'numeric' });
-        };
-      case "year": // 1w
-        return (value: string) => {
-          const date = new Date(value);
-          return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
         };
       default:
         return (value: string) => value;
@@ -106,7 +92,7 @@ const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
     <Card className="sm:col-span-2 lg:col-span-4">
       <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <CardTitle>
-          Historial de Precios de {assetToName(asset)}
+          Historial de Precios de {assetToName(asset)} (Últimos 3 días máximo)
         </CardTitle>
         {/* Selector de Rango */}
         <div className="flex gap-2">
@@ -118,7 +104,7 @@ const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
                   ? "bg-primary text-white"
                   : "bg-muted text-muted-foreground hover:bg-accent"
               }`}
-              onClick={() => setRange(value as "day" | "week" | "month" | "year")}
+              onClick={() => setRange(value as "day" | "threeDays")}
               disabled={isFetching && range === value}
             >
               {label}
@@ -164,7 +150,7 @@ const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
                   indicator="dot" 
                   formatter={(value) => [`$${(value as number).toFixed(2)}`, 'Precio']}
                   labelFormatter={(label) => {
-                    const date = new Date(label + (range === "day" || range === "week" ? "" : 'T00:00:00'));
+                    const date = new Date(label + (range === "day" || range === "threeDays" ? "" : 'T00:00:00'));
                     return date.toLocaleDateString("es-ES", {
                       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: "2-digit", minute: "2-digit"
                     });
