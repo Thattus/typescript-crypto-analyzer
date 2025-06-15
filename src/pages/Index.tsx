@@ -8,6 +8,8 @@ import Header from "@/components/dashboard/Header";
 import RecommendationCard from "@/components/dashboard/RecommendationCard";
 import MetricsCards from "@/components/dashboard/MetricsCards";
 import PriceHistoryChart from "@/components/dashboard/PriceHistoryChart";
+import WhaleMetricsCards from "@/components/dashboard/WhaleMetricsCards";
+import { useWhaleData } from "@/hooks/useWhaleData";
 
 const Index = () => {
   const fetchBinanceData = async () => {
@@ -34,6 +36,8 @@ const Index = () => {
   const priceChangePercent = binanceData ? parseFloat(binanceData.priceChangePercent) : null;
   const isPositiveChange = priceChangePercent === null || priceChangePercent >= 0;
 
+  const whale = useWhaleData();
+
   return (
     <div className="flex flex-col min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       <Header />
@@ -41,14 +45,21 @@ const Index = () => {
       <main className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <RecommendationCard />
         
-        <MetricsCards 
-          isLoading={isFetching}
-          binanceData={binanceData}
-          priceChangePercent={priceChangePercent}
-          isPositiveChange={isPositiveChange}
-          onRefresh={refetch}
-          isRefetching={isFetching}
-        />
+        <div className="flex flex-col gap-6 sm:col-span-2 lg:col-span-1">
+          <MetricsCards 
+            isLoading={isFetching}
+            binanceData={binanceData}
+            priceChangePercent={priceChangePercent}
+            isPositiveChange={isPositiveChange}
+            onRefresh={refetch}
+            isRefetching={isFetching}
+          />
+          <WhaleMetricsCards 
+            isLoading={whale.isLoading}
+            data={whale.data}
+            isError={whale.isError}
+          />
+        </div>
 
         <PriceHistoryChart />
       </main>
