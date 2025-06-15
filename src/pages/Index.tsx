@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 import {
@@ -122,45 +123,7 @@ const Index = () => {
       </header>
 
       <main className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Precio Actual</CardTitle>
-            <span className="text-muted-foreground">$</span>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">$3,700.00</p>
-            <p className="text-xs text-muted-foreground">
-              Al {new Date().toLocaleDateString("es-ES")}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Cambio en 24h</CardTitle>
-            <ArrowUp className="h-4 w-4 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold text-green-500">+5.2%</p>
-            <p className="text-xs text-muted-foreground">
-              En comparación con ayer
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Capitalización de Mercado</CardTitle>
-           </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">$444.5B</p>
-            <p className="text-xs text-muted-foreground">
-              Valor total de mercado
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-primary/10 border-primary sm:col-span-2 lg:col-span-2">
+        <Card className="bg-primary/10 border-primary sm:col-span-2 lg:col-span-3">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Recomendación IA por Plazo</CardTitle>
           </CardHeader>
@@ -271,6 +234,46 @@ const Index = () => {
             </Tabs>
           </CardContent>
         </Card>
+        
+        <div className="space-y-6 sm:col-span-2 lg:col-span-1">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Precio Actual</CardTitle>
+              <span className="text-muted-foreground">$</span>
+            </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-bold">$3,700.00</p>
+              <p className="text-xs text-muted-foreground">
+                Al {new Date().toLocaleDateString("es-ES")}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Cambio en 24h</CardTitle>
+              <ArrowUp className="h-4 w-4 text-green-500" />
+            </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-bold text-green-500">+5.2%</p>
+              <p className="text-xs text-muted-foreground">
+                En comparación con ayer
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Capitalización de Mercado</CardTitle>
+             </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-bold">$444.5B</p>
+              <p className="text-xs text-muted-foreground">
+                Valor total de mercado
+              </p>
+            </CardContent>
+          </Card>
+        </div>
 
         <Card className="sm:col-span-2 lg:col-span-4">
           <CardHeader>
