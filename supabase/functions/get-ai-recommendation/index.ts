@@ -8,6 +8,11 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+// Enhanced: Log environment variable issues up front
+if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === "undefined") {
+    console.error("FATAL: OPENROUTER_API_KEY is missing! Make sure the secret is configured in Supabase Edge Function secrets.");
+}
+
 function constructPrompt(term: string, indicators: Record<string, boolean>): string {
     const enabledIndicators = Object.keys(indicators).filter(key => indicators[key]);
     if (enabledIndicators.length === 0) {
@@ -133,28 +138,44 @@ serve(async (req) => {
   }
 
   try {
-    const { term, indicators } = await req.json()
+    const { term, indicators } = await req.json();
 
+    // Added input validation and logging
     if (!term || !indicators) {
-        return new Response(JSON.stringify({ error: "Faltan los parámetros 'term' e 'indicators'" }), {
-            status: 400,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-        })
-    }
-    
-    const prompt = constructPrompt(term, indicators);
-    
-    if (prompt === "No indicators selected.") {
-        const data = [{
-            recommendation: "SIN DATOS",
-            tendencia: "N/A",
-            justificacion: "Seleccione al menos un indicador."
-        }]
-        return new Response(JSON.stringify(data), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+      console.error("Missing parameters:", { term, indicators });
+      return new Response(JSON.stringify({
+          error: "Faltan los parámetros 'term' e 'indicators'",
+          details: { term, indicators }
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
+    if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === "undefined") {
+      console.error('No OPENROUTER_API_KEY found at request time');
+      return new Response(JSON.stringify({
+        error: "No se encuentra la API KEY de OpenRouter configurada en los secretos.",
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      })
+    }
+
+    const prompt = constructPrompt(term, indicators);
+
+    if (prompt === "No indicators selected.") {
+      const data = [{
+        recommendation: "SIN DATOS",
+        tendencia: "N/A",
+        justificacion: "Seleccione al menos un indicador."
+      }];
+      return new Response(JSON.stringify(data), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Log request to OpenRouter
     console.log("Calling OpenRouter API with prompt length:", prompt.length);
 
     const response = await fetch(OPENROUTER_API_URL, {
@@ -168,114 +189,145 @@ serve(async (req) => {
         messages: [
           { role: 'user', content: prompt }
         ],
-        temperature: 0.3, // Lower temperature for more consistent JSON output
-        max_tokens: 500, // Limit tokens to encourage concise responses
+        temperature: 0.3,
+        max_tokens: 500,
       }),
     });
 
     if (!response.ok) {
-        const errorBody = await response.text();
-        console.error("OpenRouter API Error:", errorBody);
-        throw new Error(`La solicitud a OpenRouter falló con estado ${response.status}: ${errorBody}`)
+      const errorBody = await response.text();
+      console.error("OpenRouter API Error:", {
+        status: response.status,
+        body: errorBody
+      });
+      // Expose the actual API error in the response for debugging (remove later for production)
+      return new Response(JSON.stringify({
+        error: "La solicitud a OpenRouter falló",
+        status: response.status,
+        openrouter_body: errorBody,
+      }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const aiResponse = await response.json();
-    console.log("OpenRouter API response status:", response.status);
-    console.log("AI response structure:", JSON.stringify(aiResponse, null, 2));
-    
+    console.log("OpenRouter API response:", {
+      status: response.status,
+      structure: aiResponse,
+    });
+
     if (!aiResponse.choices || !aiResponse.choices[0] || !aiResponse.choices[0].message) {
-        console.error("Invalid AI response structure:", aiResponse);
-        throw new Error("La respuesta de la IA tiene una estructura inválida");
+      console.error("Invalid AI response structure", aiResponse);
+      return new Response(JSON.stringify({
+        error: "La respuesta de la IA tiene una estructura inválida",
+        aiResponse,
+      }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
-    
+
     const content = aiResponse.choices[0].message.content;
     console.log("Raw AI response content:", content);
 
     if (!content || typeof content !== 'string') {
-        console.error("AI response content is empty or invalid:", content);
-        throw new Error("La respuesta de la IA está vacía o es inválida");
+      console.error("AI response content is empty or invalid:", content);
+      return new Response(JSON.stringify({
+        error: "La respuesta de la IA está vacía o es inválida",
+        rawContent: content,
+      }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    // Extract and parse JSON
+    // Extract and parse JSON with error handling
     let jsonString;
     try {
-        jsonString = extractJSON(content);
+      jsonString = extractJSON(content);
     } catch (extractError) {
-        console.error("JSON extraction failed:", extractError.message);
-        console.error("Original content:", content);
-        
-        const data = [{
-            tendencia: "Sin datos",
-            recomendacion: "MANTENER",
-            justificacion: "No se pudo procesar la respuesta de la IA"
-        }];
-        
-        return new Response(JSON.stringify(data), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+      console.error("JSON extraction failed", extractError);
+      return new Response(JSON.stringify([{
+        tendencia: "Sin datos",
+        recomendacion: "MANTENER",
+        justificacion: "No se pudo procesar la respuesta de la IA",
+        error: "JSON extraction failed",
+        details: extractError.message,
+        originalContent: content,
+      }]), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     let data;
     try {
-        data = JSON.parse(jsonString);
-        console.log("Successfully parsed JSON:", data);
+      data = JSON.parse(jsonString);
+      console.log("Successfully parsed JSON:", data);
     } catch (parseError) {
-        console.error("JSON parsing failed:", parseError.message);
-        console.error("Attempted to parse:", jsonString);
-        
-        const data = [{
-            tendencia: "Sin datos",
-            recomendacion: "MANTENER",
-            justificacion: "Respuesta inválida de la IA"
-        }];
-        
-        return new Response(JSON.stringify(data), {
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+      console.error("JSON parsing failed:", parseError.message);
+      return new Response(JSON.stringify([{
+        tendencia: "Sin datos",
+        recomendacion: "MANTENER",
+        justificacion: "Respuesta inválida de la IA",
+        error: "JSON parsing failed",
+        details: parseError.message,
+        attemptedJson: jsonString,
+      }]), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    // Validate the response structure
     if (!Array.isArray(data)) {
-        console.error("La respuesta de la IA no es un array:", data);
-        throw new Error("La respuesta de la IA no es un array.");
+      // Log and return as error
+      console.error("IA response is not an array", { data, jsonString });
+      return new Response(JSON.stringify({
+        error: "La respuesta de la IA no es un array.",
+        responseType: typeof data,
+        data,
+        rawJson: jsonString,
+      }), {
+        status: 502,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
-    
+
     const periodKey = term === 'corto' ? 'dia' : term === 'mediano' ? 'mes' : 'año';
     const requiredFields = [periodKey, 'tendencia', 'recomendacion', 'justificacion'];
 
     const validatedData = data.map((item: any) => {
-        const validatedItem: any = { ...item };
-        const missingFields = requiredFields.filter(field => !item[field]);
-        if (missingFields.length > 0) {
-            console.warn(`Faltan campos en el item: ${missingFields.join(', ')}`, item);
-            if (validatedItem[periodKey] === undefined) validatedItem[periodKey] = 0;
-            if (!validatedItem.tendencia) validatedItem.tendencia = "Sin datos";
-            if (!validatedItem.recomendacion) validatedItem.recomendacion = "MANTENER";
-            if (!validatedItem.justificacion) validatedItem.justificacion = "Datos insuficientes";
-        }
-        return validatedItem;
+      const validatedItem: any = { ...item };
+      const missingFields = requiredFields.filter(field => !item[field]);
+      if (missingFields.length > 0) {
+        console.warn(`Faltan campos en el item: ${missingFields.join(', ')}`, item);
+        if (validatedItem[periodKey] === undefined) validatedItem[periodKey] = 0;
+        if (!validatedItem.tendencia) validatedItem.tendencia = "Sin datos";
+        if (!validatedItem.recomendacion) validatedItem.recomendacion = "MANTENER";
+        if (!validatedItem.justificacion) validatedItem.justificacion = "Datos insuficientes";
+      }
+      return validatedItem;
     });
-    
+
     console.log("Returning successful response:", validatedData);
-    
+
     return new Response(
       JSON.stringify(validatedData),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    )
+    );
   } catch (error) {
-    console.error("Function Error:", error);
-    console.error("Error stack:", error.stack);
-    
-    // Return a more informative error response
+    // Final catch-all – log stack and payload in an explicit error structure
+    console.error("Function Error (outer catch):", error, error?.stack);
+
     const errorResponse = {
-        error: "Error interno del servidor",
-        details: error.message,
-        timestamp: new Date().toISOString()
+      error: "Error interno del servidor",
+      details: error.message ?? String(error),
+      stack: error?.stack ?? "",
+      timestamp: new Date().toISOString()
     };
-    
+
     return new Response(JSON.stringify(errorResponse), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
-    })
+    });
   }
 })
