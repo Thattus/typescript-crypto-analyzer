@@ -1,5 +1,5 @@
 
-import { ArrowUp, ArrowDown } from "lucide-react";
+import { ArrowUp, ArrowDown, RefreshCw } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -7,21 +7,26 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 
 interface MetricsCardsProps {
   isLoading: boolean;
   binanceData: any;
   priceChangePercent: number | null;
   isPositiveChange: boolean;
+  onRefresh: () => void;
+  isRefetching: boolean;
 }
 
-const MetricsCards = ({ isLoading, binanceData, priceChangePercent, isPositiveChange }: MetricsCardsProps) => {
+const MetricsCards = ({ isLoading, binanceData, priceChangePercent, isPositiveChange, onRefresh, isRefetching }: MetricsCardsProps) => {
   return (
     <div className="space-y-6 sm:col-span-2 lg:col-span-1">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Precio Actual</CardTitle>
-          <span className="text-muted-foreground">$</span>
+          <Button variant="ghost" size="icon" onClick={onRefresh} disabled={isRefetching} className="h-8 w-8 -mt-2 -mr-2">
+            <RefreshCw className={`h-4 w-4 text-muted-foreground ${isRefetching ? "animate-spin" : ""}`} />
+          </Button>
         </CardHeader>
         <CardContent>
           {isLoading ? (

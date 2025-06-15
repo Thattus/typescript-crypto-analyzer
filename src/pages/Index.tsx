@@ -19,7 +19,7 @@ const Index = () => {
     return data;
   };
 
-  const { data: binanceData, isLoading, isError, error } = useQuery({
+  const { data: binanceData, isFetching, isError, error, refetch } = useQuery({
     queryKey: ['binanceTicker'],
     queryFn: fetchBinanceData,
     refetchInterval: 30000, // Actualiza los datos cada 30 segundos
@@ -42,10 +42,12 @@ const Index = () => {
         <RecommendationCard />
         
         <MetricsCards 
-          isLoading={isLoading}
+          isLoading={isFetching}
           binanceData={binanceData}
           priceChangePercent={priceChangePercent}
           isPositiveChange={isPositiveChange}
+          onRefresh={refetch}
+          isRefetching={isFetching}
         />
 
         <PriceHistoryChart />
