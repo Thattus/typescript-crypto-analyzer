@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -40,10 +40,27 @@ const assetToSymbol = (asset: "ETH" | "BTC") =>
 const assetToName = (asset: "ETH" | "BTC") =>
   asset === "BTC" ? "Bitcoin (BTC)" : "Ethereum (ETH)";
 
+const timeRanges = [
+  { label: "24h", value: "day" },
+  { label: "7 días", value: "week" },
+  { label: "30 días", value: "month" },
+  { label: "12 meses", value: "year" },
+];
+
+const rangeConfig: Record<string, { interval: string; limit: number }> = {
+  day: { interval: "1h", limit: 24 },
+  week: { interval: "4h", limit: 42 },
+  month: { interval: "1d", limit: 30 },
+  year: { interval: "1w", limit: 52 },
+};
+
 const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
+  const [range, setRange] = useState<"day" | "week" | "month" | "year">("month");
+
   const fetchPriceHistory = async () => {
+    const { interval, limit } = rangeConfig[range];
     const { data, error } = await supabase.functions.invoke('binance-klines', {
-      body: { symbol: assetToSymbol(asset) },
+      body: { symbol: assetToSymbol(asset), interval, limit },
     });
     if (error) {
       throw new Error(error.message);
@@ -51,24 +68,69 @@ const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
     return data;
   };
 
-  const { data: chartData, isLoading, isError, error } = useQuery({
-    queryKey: ['binanceKlines', asset],
+  const { data: chartData, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: ['binanceKlines', asset, range],
     queryFn: fetchPriceHistory,
-    staleTime: 1000 * 60 * 60, // 1 hora
+    staleTime: 1000 * 60 * 60,
   });
 
   useEffect(() => {
     if (isError) {
-        toast.error(`Error al obtener historial de precios: ${error.message}`);
+      toast.error(`Error al obtener historial de precios: ${error.message}`);
     }
   }, [isError, error]);
 
+  // Formatters by range
+  const getXAxisTickFormatter = () => {
+    switch (range) {
+      case "day": // 1h
+        return (value: string) => {
+          const date = new Date(value);
+          return date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+        };
+      case "week": // 4h
+        return (value: string) => {
+          const date = new Date(value);
+          return `${date.getDate()}/${date.getMonth() + 1} ${date.getHours()}:00`;
+        };
+      case "month": // 1d
+        return (value: string) => {
+          const date = new Date(value);
+          return date.toLocaleDateString("es-ES", { month: 'short', day: 'numeric' });
+        };
+      case "year": // 1w
+        return (value: string) => {
+          const date = new Date(value);
+          return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+        };
+      default:
+        return (value: string) => value;
+    }
+  };
+
   return (
     <Card className="sm:col-span-2 lg:col-span-4">
-      <CardHeader>
+      <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <CardTitle>
-          Historial de Precios de {assetToName(asset)} - Últimos 30 días
+          Historial de Precios de {assetToName(asset)}
         </CardTitle>
+        {/* Selector de Rango */}
+        <div className="flex gap-2">
+          {timeRanges.map(({ label, value }) => (
+            <button
+              key={value}
+              className={`px-3 py-1 rounded transition-colors text-xs font-medium ${
+                range === value
+                  ? "bg-primary text-white"
+                  : "bg-muted text-muted-foreground hover:bg-accent"
+              }`}
+              onClick={() => setRange(value as "day" | "week" | "month" | "year")}
+              disabled={isFetching && range === value}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </CardHeader>
       <CardContent className="pl-2">
         {isLoading && (
@@ -93,11 +155,7 @@ const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                tickFormatter={(value) => {
-                  const date = new Date(value);
-                  date.setDate(date.getDate() + 1);
-                  return date.toLocaleDateString("es-ES", { month: 'short', day: 'numeric' });
-                }}
+                tickFormatter={getXAxisTickFormatter()}
               />
               <YAxis
                 tickLine={false}
@@ -111,9 +169,12 @@ const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
                 content={<ChartTooltipContent 
                   indicator="dot" 
                   formatter={(value) => [`$${(value as number).toFixed(2)}`, 'Precio']}
-                  labelFormatter={(label) => new Date(label + 'T00:00:00').toLocaleDateString("es-ES", {
-                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-                  })}
+                  labelFormatter={(label) => {
+                    const date = new Date(label + (range === "day" || range === "week" ? "" : 'T00:00:00'));
+                    return date.toLocaleDateString("es-ES", {
+                      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: "2-digit", minute: "2-digit"
+                    });
+                  }}
                 />}
               />
               <Line
