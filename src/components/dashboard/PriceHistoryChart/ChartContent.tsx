@@ -1,4 +1,5 @@
 
+import { memo, useMemo } from "react";
 import {
   ChartContainer,
   ChartTooltip,
@@ -12,31 +13,55 @@ import {
   CartesianGrid,
 } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
-import { chartConfig } from "./constants";
-import { getXAxisTickFormatter, getLabelFormatter } from "./utils";
-import { TimeRange } from "./types";
-
-interface BinanceKlineData {
-  date: string;
-  price: number;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-  volume: number;
-}
+import { 
+  chartConfig, 
+  CHART_HEIGHT, 
+  CHART_MARGINS, 
+  Y_AXIS_PADDING, 
+  STROKE_WIDTH, 
+  ACTIVE_DOT_RADIUS,
+  ERROR_MESSAGES 
+} from "./constants";
+import { 
+  createXAxisTickFormatter, 
+  createTooltipLabelFormatter,
+  formatPrice,
+  formatTooltipPrice
+} from "./utils";
+import { TimeRange, BinanceKlineData } from "./types";
 
 type ChartContentProps = {
   isLoading: boolean;
   isError: boolean;
   chartData: BinanceKlineData[] | undefined;
-  range: TimeRange;
+  selectedTimeRange: TimeRange;
 };
 
-const ChartContent = ({ isLoading, isError, chartData, range }: ChartContentProps) => {
+const ChartContent = memo(({ 
+  isLoading, 
+  isError, 
+  chartData, 
+  selectedTimeRange 
+}: ChartContentProps) => {
+  // Memoize formatters to prevent recreation on every render
+  const xAxisFormatter = useMemo(
+    () => createXAxisTickFormatter(selectedTimeRange),
+    [selectedTimeRange]
+  );
+
+  const tooltipLabelFormatter = useMemo(
+    () => createTooltipLabelFormatter(selectedTimeRange),
+    [selectedTimeRange]
+  );
+
+  const tooltipFormatter = useMemo(
+    () => (value: number) => [formatTooltipPrice(value), 'Precio'],
+    []
+  );
+
   if (isLoading) {
     return (
-      <div className="h-[300px] w-full flex items-center justify-center pr-4">
+      <div className={`h-[${CHART_HEIGHT}px] w-full flex items-center justify-center pr-4`}>
         <Skeleton className="h-full w-full" />
       </div>
     );
@@ -44,18 +69,18 @@ const ChartContent = ({ isLoading, isError, chartData, range }: ChartContentProp
 
   if (isError && !isLoading) {
     return (
-      <div className="h-[300px] w-full flex items-center justify-center text-destructive">
-        <p>No se pudo cargar el historial de precios.</p>
+      <div className={`h-[${CHART_HEIGHT}px] w-full flex items-center justify-center text-destructive`}>
+        <p>{ERROR_MESSAGES.LOAD_ERROR}</p>
       </div>
     );
   }
 
   if (!isLoading && !isError && chartData) {
     return (
-      <ChartContainer config={chartConfig} className="h-[300px] w-full">
+      <ChartContainer config={chartConfig} className={`h-[${CHART_HEIGHT}px] w-full`}>
         <LineChart
           data={chartData}
-          margin={{ top: 5, right: 20, left: 10, bottom: 0 }}
+          margin={CHART_MARGINS}
         >
           <CartesianGrid vertical={false} />
           <XAxis
@@ -63,30 +88,32 @@ const ChartContent = ({ isLoading, isError, chartData, range }: ChartContentProp
             tickLine={false}
             axisLine={false}
             tickMargin={8}
-            tickFormatter={getXAxisTickFormatter(range)}
+            tickFormatter={xAxisFormatter}
           />
           <YAxis
             tickLine={false}
             axisLine={false}
             tickMargin={8}
-            domain={['dataMin - 100', 'dataMax + 100']}
-            tickFormatter={(value) => `$${Number(value).toLocaleString('en-US', {maximumFractionDigits: 0})}`}
+            domain={[`dataMin - ${Y_AXIS_PADDING}`, `dataMax + ${Y_AXIS_PADDING}`]}
+            tickFormatter={formatPrice}
           />
           <ChartTooltip
             cursor={false}
-            content={<ChartTooltipContent 
-              indicator="dot" 
-              formatter={(value) => [`$${(value as number).toFixed(2)}`, 'Precio']}
-              labelFormatter={getLabelFormatter(range)}
-            />}
+            content={
+              <ChartTooltipContent 
+                indicator="dot" 
+                formatter={tooltipFormatter}
+                labelFormatter={tooltipLabelFormatter}
+              />
+            }
           />
           <Line
             dataKey="price"
             type="monotone"
             stroke="var(--color-price)"
-            strokeWidth={2}
+            strokeWidth={STROKE_WIDTH}
             dot={false}
-            activeDot={{ r: 6 }}
+            activeDot={{ r: ACTIVE_DOT_RADIUS }}
           />
         </LineChart>
       </ChartContainer>
@@ -94,6 +121,8 @@ const ChartContent = ({ isLoading, isError, chartData, range }: ChartContentProp
   }
 
   return null;
-};
+});
+
+ChartContent.displayName = "ChartContent";
 
 export default ChartContent;

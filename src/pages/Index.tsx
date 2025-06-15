@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { toast } from "sonner";
 import Header from "@/components/dashboard/Header";
@@ -65,7 +64,7 @@ const IndexContent = () => {
           />
         </div>
 
-        <PriceHistoryChart asset={asset} activeRecommendationTab={activeTab} />
+        <PriceHistoryChart asset={asset} />
       </main>
     </div>
   );

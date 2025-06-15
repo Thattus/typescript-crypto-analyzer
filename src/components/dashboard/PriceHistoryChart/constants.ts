@@ -21,3 +21,16 @@ export const chartConfig = {
     color: "hsl(var(--primary))",
   },
 };
+
+// Chart styling constants
+export const CHART_HEIGHT = 300;
+export const CHART_MARGINS = { top: 5, right: 20, left: 10, bottom: 0 };
+export const Y_AXIS_PADDING = 100;
+export const STROKE_WIDTH = 2;
+export const ACTIVE_DOT_RADIUS = 6;
+
+// Error and loading messages
+export const ERROR_MESSAGES = {
+  FETCH_ERROR: "Error al obtener historial de precios",
+  LOAD_ERROR: "No se pudo cargar el historial de precios.",
+} as const;
