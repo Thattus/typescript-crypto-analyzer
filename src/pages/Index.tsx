@@ -160,7 +160,7 @@ const Index = () => {
           </CardContent>
         </Card>
 
-        <Card className="bg-primary/10 border-primary">
+        <Card className="bg-primary/10 border-primary sm:col-span-2 lg:col-span-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Recomendación IA por Plazo</CardTitle>
           </CardHeader>
@@ -171,14 +171,14 @@ const Index = () => {
                 <TabsTrigger value="mediano">Mediano</TabsTrigger>
                 <TabsTrigger value="largo">Largo</TabsTrigger>
               </TabsList>
-              <TabsContent value="corto" className="p-4 space-y-4">
+              <TabsContent value="corto" className="p-3 space-y-2">
                 <div className="text-center">
                   <p className={`text-2xl font-bold ${shortTermRec.color}`}>{shortTermRec.text}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {shortTermRec.description}
                   </p>
                 </div>
-                <div className="pt-4 border-t space-y-3">
+                <div className="pt-3 border-t space-y-2">
                   <p className="text-sm font-medium">Análisis Técnico</p>
                   <div className="flex items-center justify-between">
                     <Label htmlFor="rsi-switch" className="font-normal">RSI</Label>
@@ -206,14 +206,14 @@ const Index = () => {
                   </div>
                 </div>
               </TabsContent>
-              <TabsContent value="mediano" className="p-4 space-y-4">
+              <TabsContent value="mediano" className="p-3 space-y-2">
                 <div className="text-center">
                   <p className={`text-2xl font-bold ${mediumTermRec.color}`}>{mediumTermRec.text}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {mediumTermRec.description}
                   </p>
                 </div>
-                <div className="pt-4 border-t space-y-3">
+                <div className="pt-3 border-t space-y-2">
                   <p className="text-sm font-medium">Análisis de Sentimiento</p>
                   <div className="flex items-center justify-between">
                     <Label htmlFor="noticias-switch" className="font-normal">Noticias</Label>
@@ -233,14 +233,14 @@ const Index = () => {
                   </div>
                 </div>
               </TabsContent>
-              <TabsContent value="largo" className="p-4 space-y-4">
+              <TabsContent value="largo" className="p-3 space-y-2">
                 <div className="text-center">
                   <p className={`text-2xl font-bold ${longTermRec.color}`}>{longTermRec.text}</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {longTermRec.description}
                   </p>
                 </div>
-                <div className="pt-4 border-t space-y-3">
+                <div className="pt-3 border-t space-y-2">
                   <p className="text-sm font-medium">Análisis Fundamental</p>
                   <div className="flex items-center justify-between">
                     <Label htmlFor="adopcion-switch" className="font-normal">Adopción</Label>
