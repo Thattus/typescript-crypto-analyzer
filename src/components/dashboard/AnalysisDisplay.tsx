@@ -1,6 +1,5 @@
-
 import { Skeleton } from "@/components/ui/skeleton";
-import { TermRecommendation, RecommendationItem } from "@/hooks/useRecommendation";
+import { TermRecommendation, RecommendationItem } from "@/types/recommendation";
 
 // Función optimizada para determinar el color de la recomendación
 const getRecColor = (recommendation?: string): string => {
