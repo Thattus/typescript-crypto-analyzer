@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/tabs";
 import { useAsset } from "@/context/AssetContext";
 import { useRecommendation } from "@/hooks/useRecommendation";
+import { useRecommendationTab } from "@/context/RecommendationTabContext";
 import AnalysisDisplay from "./AnalysisDisplay";
 import AnalysisSwitches from "./AnalysisSwitches";
 
@@ -34,7 +35,13 @@ const largoSwitches = [
 
 const RecommendationCard = () => {
     const { asset } = useAsset();
+    const { setActiveTab } = useRecommendationTab();
     const { recommendations, analysisEnabled, handleTabChange, handleSwitchChange } = useRecommendation(asset);
+
+    const handleTabChangeWithContext = (value: string) => {
+        setActiveTab(value as 'corto' | 'mediano' | 'largo');
+        handleTabChange(value);
+    };
 
     return (
         <Card className="bg-primary/10 border-primary sm:col-span-2 lg:col-span-3">
@@ -42,7 +49,7 @@ const RecommendationCard = () => {
             <CardTitle className="text-sm font-medium">Recomendación IA por Plazo</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <Tabs defaultValue="corto" className="w-full" onValueChange={handleTabChange}>
+            <Tabs defaultValue="corto" className="w-full" onValueChange={handleTabChangeWithContext}>
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="corto">Corto</TabsTrigger>
                 <TabsTrigger value="mediano">Mediano</TabsTrigger>

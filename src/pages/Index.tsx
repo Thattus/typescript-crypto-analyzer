@@ -9,12 +9,14 @@ import WhaleMetricsCards from "@/components/dashboard/WhaleMetricsCards";
 import { useWhaleData } from "@/hooks/useWhaleData";
 import { useAsset } from "@/context/AssetContext";
 import { useBinanceTickerCache } from "@/hooks/useBinanceCache";
+import { RecommendationTabProvider, useRecommendationTab } from "@/context/RecommendationTabContext";
 
 const assetToSymbol = (asset: "ETH" | "BTC") =>
   asset === "BTC" ? "BTCUSDT" : "ETHUSDT";
 
-const Index = () => {
+const IndexContent = () => {
   const { asset } = useAsset();
+  const { activeTab } = useRecommendationTab();
 
   // Use the new optimized cache hook for multiple symbols
   const { 
@@ -63,9 +65,17 @@ const Index = () => {
           />
         </div>
 
-        <PriceHistoryChart asset={asset} />
+        <PriceHistoryChart asset={asset} activeRecommendationTab={activeTab} />
       </main>
     </div>
+  );
+};
+
+const Index = () => {
+  return (
+    <RecommendationTabProvider>
+      <IndexContent />
+    </RecommendationTabProvider>
   );
 };
 
