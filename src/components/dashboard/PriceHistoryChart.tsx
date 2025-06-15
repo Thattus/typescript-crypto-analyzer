@@ -1,4 +1,8 @@
 
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import {
   Card,
   CardContent,
@@ -17,17 +21,7 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
-
-const chartData = [
-  { date: "2025-06-08", price: 3450 },
-  { date: "2025-06-09", price: 3500 },
-  { date: "2025-06-10", price: 3520 },
-  { date: "2025-06-11", price: 3480 },
-  { date: "2025-06-12", price: 3600 },
-  { date: "2025-06-13", price: 3580 },
-  { date: "2025-06-14", price: 3650 },
-  { date: "2025-06-15", price: 3700 },
-];
+import { Skeleton } from "@/components/ui/skeleton";
 
 const chartConfig = {
   price: {
@@ -37,55 +31,89 @@ const chartConfig = {
 };
 
 const PriceHistoryChart = () => {
+  const fetchPriceHistory = async () => {
+    const { data, error } = await supabase.functions.invoke('binance-klines');
+    if (error) {
+      throw new Error(error.message);
+    }
+    return data;
+  };
+
+  const { data: chartData, isLoading, isError, error } = useQuery({
+    queryKey: ['binanceKlines'],
+    queryFn: fetchPriceHistory,
+    staleTime: 1000 * 60 * 60, // 1 hora
+  });
+
+  useEffect(() => {
+    if (isError) {
+        toast.error(`Error al obtener historial de precios: ${error.message}`);
+    }
+  }, [isError, error]);
+
   return (
     <Card className="sm:col-span-2 lg:col-span-4">
       <CardHeader>
-        <CardTitle>Historial de Precios de Ethereum (ETH)</CardTitle>
+        <CardTitle>Historial de Precios de Ethereum (ETH) - Últimos 30 días</CardTitle>
       </CardHeader>
       <CardContent className="pl-2">
-        <ChartContainer config={chartConfig} className="h-[300px] w-full">
-          <LineChart
-            data={chartData}
-            margin={{ top: 5, right: 20, left: 10, bottom: 0 }}
-          >
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              tickFormatter={(value) => {
-                const date = new Date(value);
-                return date.toLocaleDateString("es-ES", { month: 'short', day: 'numeric' });
-              }}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              domain={['dataMin - 100', 'dataMax + 100']}
-              tickFormatter={(value) => `$${value}`}
-            />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent 
-                indicator="dot" 
-                formatter={(value) => [`$${(value as number).toFixed(2)}`, 'Precio']}
-                labelFormatter={(label) => new Date(label).toLocaleDateString("es-ES", {
-                  weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-                })}
-              />}
-            />
-            <Line
-              dataKey="price"
-              type="monotone"
-              stroke="var(--color-price)"
-              strokeWidth={2}
-              dot={true}
-              activeDot={{ r: 8 }}
-            />
-          </LineChart>
-        </ChartContainer>
+        {isLoading && (
+          <div className="h-[300px] w-full flex items-center justify-center pr-4">
+            <Skeleton className="h-full w-full" />
+          </div>
+        )}
+        {isError && !isLoading && (
+          <div className="h-[300px] w-full flex items-center justify-center text-destructive">
+            <p>No se pudo cargar el historial de precios.</p>
+          </div>
+        )}
+        {!isLoading && !isError && chartData && (
+          <ChartContainer config={chartConfig} className="h-[300px] w-full">
+            <LineChart
+              data={chartData}
+              margin={{ top: 5, right: 20, left: 10, bottom: 0 }}
+            >
+              <CartesianGrid vertical={false} />
+              <XAxis
+                dataKey="date"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                tickFormatter={(value) => {
+                  const date = new Date(value);
+                  // Sumar un día para compensar problemas de zona horaria
+                  date.setDate(date.getDate() + 1);
+                  return date.toLocaleDateString("es-ES", { month: 'short', day: 'numeric' });
+                }}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                domain={['dataMin - 100', 'dataMax + 100']}
+                tickFormatter={(value) => `$${Number(value).toLocaleString('en-US', {maximumFractionDigits: 0})}`}
+              />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent 
+                  indicator="dot" 
+                  formatter={(value) => [`$${(value as number).toFixed(2)}`, 'Precio']}
+                  labelFormatter={(label) => new Date(label + 'T00:00:00').toLocaleDateString("es-ES", {
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                  })}
+                />}
+              />
+              <Line
+                dataKey="price"
+                type="monotone"
+                stroke="var(--color-price)"
+                strokeWidth={2}
+                dot={false}
+                activeDot={{ r: 6 }}
+              />
+            </LineChart>
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );

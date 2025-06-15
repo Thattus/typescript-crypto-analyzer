@@ -29,7 +29,7 @@ const MetricsCards = ({ isLoading, binanceData, priceChangePercent, isPositiveCh
           ) : binanceData ? (
             <p className="text-2xl font-bold">${parseFloat(binanceData.lastPrice).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
           ) : (
-            <p className="text-2xl font-bold">$3,700.00</p>
+            <p className="text-2xl font-bold">$0.00</p>
           )}
           <p className="text-xs text-muted-foreground">
             Datos en tiempo real de Binance
@@ -48,7 +48,7 @@ const MetricsCards = ({ isLoading, binanceData, priceChangePercent, isPositiveCh
           ) : binanceData && priceChangePercent !== null ? (
             <p className={`text-2xl font-bold ${isPositiveChange ? 'text-green-500' : 'text-red-500'}`}>{isPositiveChange ? '+' : ''}{priceChangePercent.toFixed(2)}%</p>
           ) : (
-            <p className="text-2xl font-bold text-green-500">+5.2%</p>
+            <p className="text-2xl font-bold text-green-500">+0.00%</p>
           )}
           <p className="text-xs text-muted-foreground">
             En comparación con ayer
@@ -58,12 +58,19 @@ const MetricsCards = ({ isLoading, binanceData, priceChangePercent, isPositiveCh
 
       <Card>
          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Capitalización de Mercado</CardTitle>
+          <CardTitle className="text-sm font-medium">Volumen (24h)</CardTitle>
+          <span className="text-muted-foreground">USDT</span>
          </CardHeader>
         <CardContent>
-          <p className="text-2xl font-bold">$444.5B</p>
+          {isLoading ? (
+            <Skeleton className="h-8 w-3/4 mt-1" />
+          ) : binanceData ? (
+            <p className="text-2xl font-bold">${parseFloat(binanceData.quoteVolume).toLocaleString('en-US', { maximumFractionDigits: 0 })}</p>
+          ) : (
+            <p className="text-2xl font-bold">$0</p>
+          )}
           <p className="text-xs text-muted-foreground">
-            Valor total de mercado
+            Volumen de transacciones
           </p>
         </CardContent>
       </Card>
