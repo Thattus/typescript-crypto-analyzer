@@ -35,16 +35,18 @@ function constructPrompt(term: string, indicators: Record<string, boolean>): str
         largo: "largo plazo"
     }
 
-    return `Eres un analista experto en criptomonedas. Basado en los siguientes indicadores técnicos para Ethereum (ETH) en un análisis de ${termTranslation[term] || term}, proporciona una recomendación de trading. Los indicadores a considerar son: ${translatedIndicators}.
-    
+    return `Eres un analista experto en criptomonedas. Tu tarea es generar una recomendación de trading para Ethereum (ETH). Simula que has realizado un análisis exhaustivo para un horizonte de ${termTranslation[term] || term}, enfocándote en los siguientes indicadores: ${translatedIndicators}.
+
+Para que la simulación sea realista, tus recomendaciones deben ser variadas. No te limites a 'MANTENER'. Genera diferentes escenarios y recomendaciones (COMPRA FUERTE, COMPRAR, MANTENER, VENDER, VENTA FUERTE) basados en interpretaciones plausibles de los indicadores que te doy.
+
 Tu respuesta DEBE ser un objeto JSON válido, sin texto adicional ni explicaciones fuera del JSON. El objeto debe tener exactamente dos claves:
 1. "recommendation": Un string que debe ser uno de los siguientes valores exactos: 'COMPRA FUERTE', 'COMPRAR', 'MANTENER', 'VENDER', 'VENTA FUERTE'.
-2. "description": Un string con una explicación muy breve (máximo 15 palabras) en español sobre la recomendación.
+2. "description": Un string con una explicación muy breve (máximo 15 palabras) en español que justifique tu recomendación simulada.
 
 Ejemplo de respuesta válida:
 {
   "recommendation": "COMPRAR",
-  "description": "Señales alcistas indican una posible subida de precio."
+  "description": "El RSI muestra sobreventa y el MACD está a punto de cruzar al alza."
 }
 `;
 }
@@ -87,7 +89,7 @@ serve(async (req) => {
         messages: [
           { role: 'user', content: prompt }
         ],
-        temperature: 0.2,
+        temperature: 0.7,
         response_format: { type: "json_object" },
       }),
     });
