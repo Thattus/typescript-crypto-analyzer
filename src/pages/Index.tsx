@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { toast } from "sonner";
 import Header from "@/components/dashboard/Header";
@@ -16,7 +17,6 @@ const assetToSymbol = (asset: "ETH" | "BTC") =>
 
 const IndexContent = () => {
   const { asset } = useAsset();
-  const { activeTab } = useRecommendationTab();
 
   // Use the new optimized cache hook for multiple symbols
   const { 
