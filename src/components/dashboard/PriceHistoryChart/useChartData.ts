@@ -1,33 +1,57 @@
 
 import { useState, useMemo, useCallback } from "react";
-import { TimeRange } from "./types";
-import { rangeConfig } from "./constants";
-import { assetToSymbol } from "./utils";
+import { ChartTimeRange, AssetSymbol, ChartDataState, isValidAssetSymbol, isValidTimeRange } from "./types";
+import { BINANCE_INTERVAL_CONFIGURATIONS } from "./constants";
+import { convertAssetToTradingSymbol } from "./utils";
 import { useBinanceKlineCache } from "@/hooks/useBinanceCache";
 
-export const useChartData = (asset: "ETH" | "BTC") => {
-  const [selectedTimeRange, setSelectedTimeRange] = useState<TimeRange>("month");
+export const useOptimizedChartData = (cryptoAsset: AssetSymbol): ChartDataState & {
+  selectedTimeRange: ChartTimeRange;
+  handleTimeRangeSelection: (newRange: ChartTimeRange) => void;
+} => {
+  // Validate input parameters
+  if (!isValidAssetSymbol(cryptoAsset)) {
+    throw new Error(`Invalid crypto asset provided: ${cryptoAsset}`);
+  }
 
-  const chartConfig = useMemo(() => {
-    const { interval, limit } = rangeConfig[selectedTimeRange];
-    const symbol = assetToSymbol(asset);
+  const [selectedTimeRange, setSelectedTimeRange] = useState<ChartTimeRange>("month");
+
+  const chartQueryConfiguration = useMemo(() => {
+    if (!isValidTimeRange(selectedTimeRange)) {
+      throw new Error(`Invalid time range selected: ${selectedTimeRange}`);
+    }
+
+    const { klineInterval, dataPointLimit } = BINANCE_INTERVAL_CONFIGURATIONS[selectedTimeRange];
+    const tradingPairSymbol = convertAssetToTradingSymbol(cryptoAsset);
     
-    return { symbol, interval, limit };
-  }, [selectedTimeRange, asset]);
+    return { 
+      symbol: tradingPairSymbol, 
+      interval: klineInterval, 
+      limit: dataPointLimit 
+    };
+  }, [selectedTimeRange, cryptoAsset]);
 
-  const queryResult = useBinanceKlineCache(
-    chartConfig.symbol, 
-    chartConfig.interval, 
-    chartConfig.limit
+  const binanceDataQueryResult = useBinanceKlineCache(
+    chartQueryConfiguration.symbol, 
+    chartQueryConfiguration.interval, 
+    chartQueryConfiguration.limit
   );
 
-  const handleTimeRangeChange = useCallback((newRange: TimeRange) => {
-    setSelectedTimeRange(newRange);
+  const handleTimeRangeSelection = useCallback((newTimeRange: ChartTimeRange) => {
+    if (!isValidTimeRange(newTimeRange)) {
+      console.error(`Invalid time range selection attempted: ${newTimeRange}`);
+      return;
+    }
+    setSelectedTimeRange(newTimeRange);
   }, []);
 
   return {
     selectedTimeRange,
-    handleTimeRangeChange,
-    ...queryResult,
+    handleTimeRangeSelection,
+    priceData: binanceDataQueryResult.data,
+    isLoadingData: binanceDataQueryResult.isLoading,
+    hasDataError: binanceDataQueryResult.isError,
+    dataFetchError: binanceDataQueryResult.error,
+    isRefetchingData: binanceDataQueryResult.isFetching,
   };
 };

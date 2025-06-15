@@ -1,39 +1,43 @@
 
 import { memo } from "react";
-import { timeRanges } from "./constants";
-import { TimeRange } from "./types";
+import { CHART_TIME_RANGE_OPTIONS } from "./constants";
+import { ChartTimeRange, TimeRangeControllerProps, isValidTimeRange } from "./types";
 
-type TimeRangeSelectorProps = {
-  selectedRange: TimeRange;
-  onRangeChange: (range: TimeRange) => void;
-  isLoading: boolean;
-};
+const TimeRangeController = memo(({ 
+  currentSelectedRange, 
+  onTimeRangeSelection, 
+  isDataLoading 
+}: TimeRangeControllerProps) => {
+  
+  const handleRangeButtonClick = (rangeValue: string) => {
+    if (!isValidTimeRange(rangeValue)) {
+      console.error(`Invalid time range selection: ${rangeValue}`);
+      return;
+    }
+    onTimeRangeSelection(rangeValue as ChartTimeRange);
+  };
 
-const TimeRangeSelector = memo(({ 
-  selectedRange, 
-  onRangeChange, 
-  isLoading 
-}: TimeRangeSelectorProps) => {
   return (
     <div className="flex gap-2">
-      {timeRanges.map(({ label, value }) => (
+      {CHART_TIME_RANGE_OPTIONS.map(({ displayLabel, rangeValue }) => (
         <button
-          key={value}
+          key={rangeValue}
           className={`px-3 py-1 rounded transition-colors text-xs font-medium ${
-            selectedRange === value
+            currentSelectedRange === rangeValue
               ? "bg-primary text-white"
               : "bg-muted text-muted-foreground hover:bg-accent"
           }`}
-          onClick={() => onRangeChange(value as TimeRange)}
-          disabled={isLoading && selectedRange === value}
+          onClick={() => handleRangeButtonClick(rangeValue)}
+          disabled={isDataLoading && currentSelectedRange === rangeValue}
+          aria-label={`Seleccionar rango de tiempo: ${displayLabel}`}
         >
-          {label}
+          {displayLabel}
         </button>
       ))}
     </div>
   );
 });
 
-TimeRangeSelector.displayName = "TimeRangeSelector";
+TimeRangeController.displayName = "TimeRangeController";
 
-export default TimeRangeSelector;
+export default TimeRangeController;

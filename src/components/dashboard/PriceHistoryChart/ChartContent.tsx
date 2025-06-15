@@ -14,106 +14,126 @@ import {
 } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { 
-  chartConfig, 
-  CHART_HEIGHT, 
-  CHART_MARGINS, 
-  Y_AXIS_PADDING, 
-  STROKE_WIDTH, 
-  ACTIVE_DOT_RADIUS,
-  ERROR_MESSAGES 
+  PRICE_CHART_THEME_CONFIG, 
+  CHART_VISUAL_SETTINGS, 
+  CHART_ERROR_MESSAGES 
 } from "./constants";
 import { 
-  createXAxisTickFormatter, 
-  createTooltipLabelFormatter,
-  formatPrice,
-  formatTooltipPrice
+  createChartXAxisTickFormatter, 
+  createTooltipDateFormatter,
+  formatPriceForYAxis,
+  formatPriceForTooltip
 } from "./utils";
-import { TimeRange, BinanceKlineData } from "./types";
+import { ChartVisualizationProps, BinancePriceData, isValidBinancePriceData } from "./types";
 
-type ChartContentProps = {
-  isLoading: boolean;
-  isError: boolean;
-  chartData: BinanceKlineData[] | undefined;
-  selectedTimeRange: TimeRange;
-};
+const PriceChartVisualization = memo(({ 
+  isLoadingChartData, 
+  hasChartDataError, 
+  chartPriceData, 
+  activeTimeRange 
+}: ChartVisualizationProps) => {
+  
+  // Validate chart data if present
+  const validatedChartData = useMemo(() => {
+    if (!chartPriceData) return undefined;
+    
+    const isDataValid = chartPriceData.every(dataPoint => 
+      isValidBinancePriceData(dataPoint)
+    );
+    
+    if (!isDataValid) {
+      console.error('Invalid price data detected in chart');
+      return undefined;
+    }
+    
+    return chartPriceData;
+  }, [chartPriceData]);
 
-const ChartContent = memo(({ 
-  isLoading, 
-  isError, 
-  chartData, 
-  selectedTimeRange 
-}: ChartContentProps) => {
   // Memoize formatters to prevent recreation on every render
-  const xAxisFormatter = useMemo(
-    () => createXAxisTickFormatter(selectedTimeRange),
-    [selectedTimeRange]
+  const xAxisTickFormatter = useMemo(
+    () => createChartXAxisTickFormatter(activeTimeRange),
+    [activeTimeRange]
   );
 
-  const tooltipLabelFormatter = useMemo(
-    () => createTooltipLabelFormatter(selectedTimeRange),
-    [selectedTimeRange]
+  const tooltipDateFormatter = useMemo(
+    () => createTooltipDateFormatter(activeTimeRange),
+    [activeTimeRange]
   );
 
-  const tooltipFormatter = useMemo(
-    () => (value: number) => [formatTooltipPrice(value), 'Precio'],
+  const tooltipPriceFormatter = useMemo(
+    () => (priceValue: number) => [formatPriceForTooltip(priceValue), 'Precio'],
     []
   );
 
-  if (isLoading) {
+  if (isLoadingChartData) {
     return (
-      <div className={`h-[${CHART_HEIGHT}px] w-full flex items-center justify-center pr-4`}>
-        <Skeleton className="h-full w-full" />
+      <div className={`h-[${CHART_VISUAL_SETTINGS.containerHeight}px] w-full flex items-center justify-center pr-4`}>
+        <Skeleton 
+          className="h-full w-full" 
+          aria-label="Cargando gráfico de precios"
+        />
       </div>
     );
   }
 
-  if (isError && !isLoading) {
+  if (hasChartDataError && !isLoadingChartData) {
     return (
-      <div className={`h-[${CHART_HEIGHT}px] w-full flex items-center justify-center text-destructive`}>
-        <p>{ERROR_MESSAGES.LOAD_ERROR}</p>
+      <div 
+        className={`h-[${CHART_VISUAL_SETTINGS.containerHeight}px] w-full flex items-center justify-center text-destructive`}
+        role="alert"
+        aria-live="polite"
+      >
+        <p>{CHART_ERROR_MESSAGES.CHART_LOADING_FAILED}</p>
       </div>
     );
   }
 
-  if (!isLoading && !isError && chartData) {
+  if (!isLoadingChartData && !hasChartDataError && validatedChartData) {
     return (
-      <ChartContainer config={chartConfig} className={`h-[${CHART_HEIGHT}px] w-full`}>
+      <ChartContainer 
+        config={PRICE_CHART_THEME_CONFIG} 
+        className={`h-[${CHART_VISUAL_SETTINGS.containerHeight}px] w-full`}
+      >
         <LineChart
-          data={chartData}
-          margin={CHART_MARGINS}
+          data={validatedChartData}
+          margin={CHART_VISUAL_SETTINGS.chartPadding}
+          aria-label={`Gráfico de precios para rango de tiempo: ${activeTimeRange}`}
         >
           <CartesianGrid vertical={false} />
           <XAxis
-            dataKey="date"
+            dataKey="timestamp"
             tickLine={false}
             axisLine={false}
             tickMargin={8}
-            tickFormatter={xAxisFormatter}
+            tickFormatter={xAxisTickFormatter}
           />
           <YAxis
             tickLine={false}
             axisLine={false}
             tickMargin={8}
-            domain={[`dataMin - ${Y_AXIS_PADDING}`, `dataMax + ${Y_AXIS_PADDING}`]}
-            tickFormatter={formatPrice}
+            domain={[
+              `dataMin - ${CHART_VISUAL_SETTINGS.yAxisPaddingAmount}`, 
+              `dataMax + ${CHART_VISUAL_SETTINGS.yAxisPaddingAmount}`
+            ]}
+            tickFormatter={formatPriceForYAxis}
           />
           <ChartTooltip
             cursor={false}
             content={
               <ChartTooltipContent 
                 indicator="dot" 
-                formatter={tooltipFormatter}
-                labelFormatter={tooltipLabelFormatter}
+                formatter={tooltipPriceFormatter}
+                labelFormatter={tooltipDateFormatter}
               />
             }
           />
           <Line
-            dataKey="price"
+            dataKey="closePrice"
             type="monotone"
-            stroke="var(--color-price)"
-            strokeWidth={STROKE_WIDTH}
+            stroke="var(--color-priceLineColor)"
+            strokeWidth={CHART_VISUAL_SETTINGS.priceLineStrokeWidth}
             dot={false}
-            activeDot={{ r: ACTIVE_DOT_RADIUS }}
+            activeDot={{ r: CHART_VISUAL_SETTINGS.activeDataPointRadius }}
           />
         </LineChart>
       </ChartContainer>
@@ -123,6 +143,6 @@ const ChartContent = memo(({
   return null;
 });
 
-ChartContent.displayName = "ChartContent";
+PriceChartVisualization.displayName = "PriceChartVisualization";
 
-export default ChartContent;
+export default PriceChartVisualization;

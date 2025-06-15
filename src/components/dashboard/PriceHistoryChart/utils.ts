@@ -1,50 +1,66 @@
 
-import { TimeRange } from "./types";
+import { ChartTimeRange, AssetSymbol, isValidAssetSymbol, isValidTimeRange } from "./types";
 
-export const assetToSymbol = (asset: "ETH" | "BTC") =>
-  asset === "BTC" ? "BTCUSDT" : "ETHUSDT";
+export const convertAssetToTradingSymbol = (asset: AssetSymbol): string => {
+  if (!isValidAssetSymbol(asset)) {
+    throw new Error(`Invalid asset symbol: ${asset}`);
+  }
+  return asset === "BTC" ? "BTCUSDT" : "ETHUSDT";
+};
 
-export const assetToName = (asset: "ETH" | "BTC") =>
-  asset === "BTC" ? "Bitcoin (BTC)" : "Ethereum (ETH)";
+export const getAssetDisplayName = (asset: AssetSymbol): string => {
+  if (!isValidAssetSymbol(asset)) {
+    throw new Error(`Invalid asset symbol: ${asset}`);
+  }
+  return asset === "BTC" ? "Bitcoin (BTC)" : "Ethereum (ETH)";
+};
 
-// Memoized formatters - these will be created once per time range
-export const createXAxisTickFormatter = (range: TimeRange) => {
-  switch (range) {
+// Memoized formatters with descriptive names and validation
+export const createChartXAxisTickFormatter = (timeRange: ChartTimeRange) => {
+  if (!isValidTimeRange(timeRange)) {
+    throw new Error(`Invalid time range for X-axis formatter: ${timeRange}`);
+  }
+
+  switch (timeRange) {
     case "day": // 1h intervals
-      return (timestamp: string) => {
-        const date = new Date(timestamp);
-        return date.toLocaleTimeString("es-ES", { 
+      return (timestampString: string) => {
+        const dateObject = new Date(timestampString);
+        return dateObject.toLocaleTimeString("es-ES", { 
           hour: "2-digit", 
           minute: "2-digit" 
         });
       };
     case "week": // 4h intervals
-      return (timestamp: string) => {
-        const date = new Date(timestamp);
-        return `${date.getDate()}/${date.getMonth() + 1} ${date.getHours()}:00`;
+      return (timestampString: string) => {
+        const dateObject = new Date(timestampString);
+        return `${dateObject.getDate()}/${dateObject.getMonth() + 1} ${dateObject.getHours()}:00`;
       };
     case "month": // 1d intervals
-      return (timestamp: string) => {
-        const date = new Date(timestamp);
-        return date.toLocaleDateString("es-ES", { 
+      return (timestampString: string) => {
+        const dateObject = new Date(timestampString);
+        return dateObject.toLocaleDateString("es-ES", { 
           month: 'short', 
           day: 'numeric' 
         });
       };
     case "year": // 1w intervals
-      return (timestamp: string) => {
-        const date = new Date(timestamp);
-        return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`;
+      return (timestampString: string) => {
+        const dateObject = new Date(timestampString);
+        return `${dateObject.getDate()}/${dateObject.getMonth() + 1}/${dateObject.getFullYear()}`;
       };
     default:
-      return (timestamp: string) => timestamp;
+      return (timestampString: string) => timestampString;
   }
 };
 
-export const createTooltipLabelFormatter = (range: TimeRange) => {
-  return (label: string) => {
-    const date = new Date(label + (range === "day" || range === "week" ? "" : 'T00:00:00'));
-    return date.toLocaleDateString("es-ES", {
+export const createTooltipDateFormatter = (timeRange: ChartTimeRange) => {
+  if (!isValidTimeRange(timeRange)) {
+    throw new Error(`Invalid time range for tooltip formatter: ${timeRange}`);
+  }
+
+  return (timestampLabel: string) => {
+    const dateObject = new Date(timestampLabel + (timeRange === "day" || timeRange === "week" ? "" : 'T00:00:00'));
+    return dateObject.toLocaleDateString("es-ES", {
       weekday: 'long', 
       year: 'numeric', 
       month: 'long', 
@@ -55,9 +71,17 @@ export const createTooltipLabelFormatter = (range: TimeRange) => {
   };
 };
 
-// Memoized price formatter
-export const formatPrice = (value: number) => 
-  `$${Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+// Price formatting utilities with validation
+export const formatPriceForYAxis = (priceValue: number): string => {
+  if (typeof priceValue !== 'number' || isNaN(priceValue)) {
+    throw new Error(`Invalid price value for Y-axis formatting: ${priceValue}`);
+  }
+  return `$${Number(priceValue).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+};
 
-export const formatTooltipPrice = (value: number) => 
-  `$${value.toFixed(2)}`;
+export const formatPriceForTooltip = (priceValue: number): string => {
+  if (typeof priceValue !== 'number' || isNaN(priceValue)) {
+    throw new Error(`Invalid price value for tooltip formatting: ${priceValue}`);
+  }
+  return `$${priceValue.toFixed(2)}`;
+};
