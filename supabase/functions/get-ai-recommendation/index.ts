@@ -34,12 +34,7 @@ function constructPrompt(term: string, indicators: Record<string, boolean>): str
             periodo: "dia",
             ejemplo: `[
                 { "dia": 1, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Cruce de medias móviles." },
-                { "dia": 2, "tendencia": "Lateral", "recomendacion": "MANTENER", "justificacion": "Volumen decreciente." },
-                { "dia": 3, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "RSI sobre 50." },
-                { "dia": 4, "tendencia": "Bajista", "recomendacion": "VENDER", "justificacion": "MACD cruzando hacia abajo." },
-                { "dia": 5, "tendencia": "Lateral", "recomendacion": "MANTENER", "justificacion": "Bajo volumen de negociación." },
-                { "dia": 6, "tendencia": "Alcista", "recomendacion": "COMPRA FUERTE", "justificacion": "Noticias positivas del mercado." },
-                { "dia": 7, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Confirmación de tendencia alcista." }
+                { "dia": 2, "tendencia": "Lateral", "recomendacion": "MANTENER", "justificacion": "Volumen decreciente." }
             ]`
         },
         mediano: {
@@ -47,8 +42,7 @@ function constructPrompt(term: string, indicators: Record<string, boolean>): str
             periodo: "mes",
             ejemplo: `[
                 { "mes": 1, "tendencia": "Acumulación", "recomendacion": "MANTENER", "justificacion": "Esperando catalizadores." },
-                { "mes": 2, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Resultados positivos." },
-                { "mes": 3, "tendencia": "Alcista Fuerte", "recomendacion": "COMPRA FUERTE", "justificacion": "Aumento de sentimiento positivo." }
+                { "mes": 2, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Resultados positivos." }
             ]`
         },
         largo: {
@@ -56,32 +50,29 @@ function constructPrompt(term: string, indicators: Record<string, boolean>): str
             periodo: "año",
             ejemplo: `[
                 { "año": 1, "tendencia": "Alcista estructural", "recomendacion": "COMPRA FUERTE", "justificacion": "Adopción institucional." },
-                { "año": 2, "tendencia": "Alcista", "recomendacion": "MANTENER", "justificacion": "Crecimiento sostenido." },
-                { "año": 3, "tendencia": "Consolidación", "recomendacion": "MANTENER", "justificacion": "Maduración del mercado." }
+                { "año": 2, "tendencia": "Alcista", "recomendacion": "MANTENER", "justificacion": "Crecimiento sostenido." }
             ]`
         }
     };
 
     const termInfo = termMap[term] || termMap['corto'];
 
-    return `Eres un analista experto en criptomonedas. Tu tarea es generar recomendaciones de trading para Ethereum (ETH) para un horizonte de ${termInfo.plazo}, enfocándote en los siguientes indicadores simulados: ${translatedIndicators}.
+    return `Eres un analista experto en criptomonedas. Tu tarea es generar un análisis de trading para Ethereum (ETH) para un horizonte de ${termInfo.plazo}, enfocándote en los siguientes indicadores simulados: ${translatedIndicators}.
 
 Para que la simulación sea realista, tus análisis deben ser variados y plausibles. Basa tu recomendación en una interpretación creíble de los indicadores seleccionados.
 
-CRÍTICO: Tu respuesta DEBE ser ÚNICAMENTE un array JSON válido. NO incluyas texto adicional, explicaciones, comentarios o cualquier cosa fuera del array JSON. No uses bloques de código markdown. La respuesta debe empezar con '[' y terminar con ']'.
+IMPORTANTE: Tu respuesta DEBE ser ÚNICAMENTE un array JSON válido, sin texto adicional, explicaciones, comentarios o texto fuera del JSON. No uses bloques de código markdown ni texto antes o después del JSON.
 
-El array JSON debe contener objetos, y cada objeto debe tener exactamente estas cuatro claves:
+El array JSON debe contener objetos con estas cuatro claves:
 1. "${termInfo.periodo}": Un número que representa el día, mes o año.
 2. "tendencia": Un string breve describiendo la tendencia (ej: "Alcista", "Bajista", "Lateral").
 3. "recomendacion": Un string que debe ser uno de los siguientes valores exactos: 'COMPRA FUERTE', 'COMPRAR', 'MANTENER', 'VENDER', 'VENTA FUERTE'.
 4. "justificacion": Un string con una justificación breve (máximo 20 palabras).
 
-No incluyas ninguna otra clave como "analisis".
-
 Ejemplo de respuesta válida para ${termInfo.plazo}:
 ${termInfo.ejemplo}
 
-Genera la respuesta completa para todos los periodos solicitados (7 días, 3 meses, o 3 años). Responde SOLO con el array JSON.`;
+Responde SOLO con el JSON array, sin texto adicional.`;
 }
 
 function extractJSON(content: string): string {
@@ -173,12 +164,12 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'openai/gpt-4o-mini',
+        model: 'anthropic/claude-3.5-sonnet',
         messages: [
           { role: 'user', content: prompt }
         ],
-        temperature: 0.3,
-        max_tokens: 500, // Reduced tokens further to fit within free tier limits
+        temperature: 0.3, // Lower temperature for more consistent JSON output
+        max_tokens: 500, // Limit tokens to encourage concise responses
       }),
     });
 
