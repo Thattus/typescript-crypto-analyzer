@@ -56,6 +56,7 @@ const Index = () => {
     mediano: {
       sentimientoNoticias: true,
       sentimientoSocial: true,
+      whaleActivity: true,
     },
     largo: {
       adopcion: true,
@@ -81,9 +82,12 @@ const Index = () => {
   };
 
   const getMediumTermRecommendation = () => {
-    const { sentimientoNoticias, sentimientoSocial } = analysisEnabled.mediano;
-    const enabledCount = [sentimientoNoticias, sentimientoSocial].filter(Boolean).length;
+    const { sentimientoNoticias, sentimientoSocial, whaleActivity } = analysisEnabled.mediano;
+    const enabledCount = [sentimientoNoticias, sentimientoSocial, whaleActivity].filter(Boolean).length;
 
+    if (enabledCount === 3) {
+      return { text: 'COMPRA FUERTE', color: 'text-green-700 dark:text-green-300', description: 'Fuerte sentimiento positivo y actividad de ballenas.' };
+    }
     if (enabledCount === 2) {
       return { text: 'COMPRAR', color: 'text-green-600 dark:text-green-400', description: 'Sentimiento general positivo.' };
     }
@@ -192,6 +196,14 @@ const Index = () => {
                       id="social-switch"
                       checked={analysisEnabled.mediano.sentimientoSocial}
                       onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: { ...prev.mediano, sentimientoSocial: checked } }))}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="whale-switch" className="font-normal">Actividad de Ballenas</Label>
+                    <Switch
+                      id="whale-switch"
+                      checked={analysisEnabled.mediano.whaleActivity}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: { ...prev.mediano, whaleActivity: checked } }))}
                     />
                   </div>
                 </div>
