@@ -1,4 +1,3 @@
-
 export function extractJSON(content: string): string {
     console.log("Attempting to extract JSON from:", content);
     
@@ -35,12 +34,17 @@ export function extractJSON(content: string): string {
     // Try each strategy
     for (let i = 0; i < strategies.length; i++) {
         try {
-            const result = strategies[i]();
+            let result = strategies[i]();
             if (result) {
                 console.log(`Strategy ${i + 1} succeeded, extracted:`, result);
                 // Test if it's valid JSON
-                JSON.parse(result);
-                return result;
+                try {
+                    return JSON.stringify(JSON.parse(result));
+                } catch (e) {
+                    // Intentar limpiar coma final antes de cerrar array u objeto
+                    result = result.replace(/,\s*([\]\}])/g, '$1');
+                    return JSON.stringify(JSON.parse(result));
+                }
             }
         } catch (e) {
             console.log(`Strategy ${i + 1} failed:`, e.message);

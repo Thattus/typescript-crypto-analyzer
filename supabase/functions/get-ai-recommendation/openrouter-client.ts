@@ -17,7 +17,7 @@ export async function getAiRecommendation(prompt: string, apiKey: string) {
           { role: 'user', content: prompt }
         ],
         temperature: 0.3,
-        max_tokens: 450,
+        max_tokens: 800, // ← Cambiado de 450 a 800
       }),
     });
 
@@ -51,3 +51,4 @@ export async function getAiRecommendation(prompt: string, apiKey: string) {
 
     return content;
 }
+

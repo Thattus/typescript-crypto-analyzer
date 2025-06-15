@@ -1,4 +1,3 @@
-
 export function constructPrompt(term: string, indicators: Record<string, boolean>): string {
     const enabledIndicators = Object.keys(indicators).filter(key => indicators[key]);
     if (enabledIndicators.length === 0) {
@@ -62,6 +61,8 @@ El array JSON debe contener objetos con estas cuatro claves:
 
 Ejemplo de respuesta válida para ${termInfo.plazo}:
 ${termInfo.ejemplo}
+
+Tu respuesta NO debe tener más de **3 objetos** en el array en ningún caso. Si hay que recortar entonces muestra solo los 3 primeros períodos.
 
 Responde SOLO con el JSON array, sin texto adicional.`;
 }
