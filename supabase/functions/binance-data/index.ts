@@ -1,7 +1,6 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
-const BINANCE_API_URL = "https://api.binance.com/api/v3/ticker/24hr"
+const BINANCE_API_URL = "https://api3.binance.com/api/v3/ticker/24hr"
 const SYMBOL = "ETHUSDT"
 
 serve(async (req) => {
@@ -38,4 +37,3 @@ serve(async (req) => {
     })
   }
 })
-
