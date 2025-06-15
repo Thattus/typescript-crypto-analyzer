@@ -18,6 +18,12 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 
 const chartData = [
   { date: "2025-06-08", price: 3450 },
@@ -87,14 +93,35 @@ const Index = () => {
         </Card>
 
         <Card className="bg-primary/10 border-primary">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Recomendación IA</CardTitle>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Recomendación IA por Plazo</CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold text-green-600 dark:text-green-400">COMPRAR</p>
-            <p className="text-xs text-muted-foreground">
-              Basado en análisis técnico y de sentimiento
-            </p>
+          <CardContent className="p-0">
+            <Tabs defaultValue="corto" className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="corto">Corto</TabsTrigger>
+                <TabsTrigger value="mediano">Mediano</TabsTrigger>
+                <TabsTrigger value="largo">Largo</TabsTrigger>
+              </TabsList>
+              <TabsContent value="corto" className="p-4 text-center">
+                <p className="text-2xl font-bold text-green-600 dark:text-green-400">COMPRAR</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Momentum alcista a corto plazo.
+                </p>
+              </TabsContent>
+              <TabsContent value="mediano" className="p-4 text-center">
+                <p className="text-2xl font-bold text-yellow-500 dark:text-yellow-400">MANTENER</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Mercado en consolidación.
+                </p>
+              </TabsContent>
+              <TabsContent value="largo" className="p-4 text-center">
+                <p className="text-2xl font-bold text-green-700 dark:text-green-300">COMPRA FUERTE</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Fundamentales sólidos y perspectiva positiva.
+                </p>
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
 
