@@ -40,42 +40,22 @@ const assetToSymbol = (asset: "ETH" | "BTC") =>
 const assetToName = (asset: "ETH" | "BTC") =>
   asset === "BTC" ? "Bitcoin (BTC)" : "Ethereum (ETH)";
 
-const allTimeRanges = [
+const timeRanges = [
   { label: "24h", value: "day" },
   { label: "7 días", value: "week" },
   { label: "30 días", value: "month" },
   { label: "12 meses", value: "year" },
 ];
 
-const shortTermTimeRanges = [
-  { label: "24h", value: "day" },
-  { label: "3 días", value: "threeDays" },
-];
-
 const rangeConfig: Record<string, { interval: string; limit: number }> = {
   day: { interval: "1h", limit: 24 },
-  threeDays: { interval: "4h", limit: 18 }, // 18 intervals of 4h = 3 days
   week: { interval: "4h", limit: 42 },
   month: { interval: "1d", limit: 30 },
   year: { interval: "1w", limit: 52 },
 };
 
-const PriceHistoryChart = ({ asset, activeRecommendationTab }: PriceHistoryChartProps) => {
-  const isShortTerm = activeRecommendationTab === "corto";
-  const timeRanges = isShortTerm ? shortTermTimeRanges : allTimeRanges;
-  
-  const [range, setRange] = useState<"day" | "threeDays" | "week" | "month" | "year">(
-    isShortTerm ? "threeDays" : "month"
-  );
-
-  // Update range when switching between recommendation tabs
-  useEffect(() => {
-    if (isShortTerm && !["day", "threeDays"].includes(range)) {
-      setRange("threeDays");
-    } else if (!isShortTerm && ["threeDays"].includes(range)) {
-      setRange("month");
-    }
-  }, [isShortTerm, range]);
+const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
+  const [range, setRange] = useState<"day" | "week" | "month" | "year">("month");
 
   const { interval, limit } = rangeConfig[range];
   const symbol = assetToSymbol(asset);
@@ -103,7 +83,6 @@ const PriceHistoryChart = ({ asset, activeRecommendationTab }: PriceHistoryChart
           const date = new Date(value);
           return date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
         };
-      case "threeDays": // 4h
       case "week": // 4h
         return (value: string) => {
           const date = new Date(value);
@@ -129,7 +108,6 @@ const PriceHistoryChart = ({ asset, activeRecommendationTab }: PriceHistoryChart
       <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <CardTitle>
           Historial de Precios de {assetToName(asset)}
-          {isShortTerm && " (Máximo 3 días para análisis corto plazo)"}
         </CardTitle>
         {/* Selector de Rango */}
         <div className="flex gap-2">
@@ -141,7 +119,7 @@ const PriceHistoryChart = ({ asset, activeRecommendationTab }: PriceHistoryChart
                   ? "bg-primary text-white"
                   : "bg-muted text-muted-foreground hover:bg-accent"
               }`}
-              onClick={() => setRange(value as "day" | "threeDays" | "week" | "month" | "year")}
+              onClick={() => setRange(value as "day" | "week" | "month" | "year")}
               disabled={isFetching && range === value}
             >
               {label}
@@ -187,7 +165,7 @@ const PriceHistoryChart = ({ asset, activeRecommendationTab }: PriceHistoryChart
                   indicator="dot" 
                   formatter={(value) => [`$${(value as number).toFixed(2)}`, 'Precio']}
                   labelFormatter={(label) => {
-                    const date = new Date(label + (range === "day" || range === "threeDays" || range === "week" ? "" : 'T00:00:00'));
+                    const date = new Date(label + (range === "day" || range === "week" ? "" : 'T00:00:00'));
                     return date.toLocaleDateString("es-ES", {
                       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: "2-digit", minute: "2-digit"
                     });
