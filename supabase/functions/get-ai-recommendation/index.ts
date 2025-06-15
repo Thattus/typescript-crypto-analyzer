@@ -102,8 +102,26 @@ serve(async (req) => {
 
     const aiResponse = await response.json();
     const content = aiResponse.choices[0].message.content;
+    console.log("Raw AI response content:", content);
 
-    const data = JSON.parse(content);
+    let data;
+    try {
+      data = JSON.parse(content);
+    } catch (e) {
+      console.warn("Could not parse JSON directly. Attempting to extract from string.", e.message);
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch && jsonMatch[0]) {
+        try {
+          data = JSON.parse(jsonMatch[0]);
+        } catch (e2) {
+          console.error("Failed to parse extracted JSON.", e2.message);
+          throw new Error("La respuesta de la IA no contiene un JSON válido.");
+        }
+      } else {
+        console.error("No JSON object found in response string.");
+        throw new Error("No se pudo encontrar un JSON en la respuesta de la IA.");
+      }
+    }
     
     return new Response(
       JSON.stringify(data),
