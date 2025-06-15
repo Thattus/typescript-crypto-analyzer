@@ -26,7 +26,6 @@ import {
 } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 
 const chartData = [
   { date: "2025-06-08", price: 3450 },
@@ -182,27 +181,27 @@ const Index = () => {
                 <div className="pt-4 border-t space-y-3">
                   <p className="text-sm font-medium">Análisis Técnico</p>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="rsi-check" className="font-normal">RSI</Label>
-                    <Checkbox
-                      id="rsi-check"
+                    <Label htmlFor="rsi-switch" className="font-normal">RSI</Label>
+                    <Switch
+                      id="rsi-switch"
                       checked={analysisEnabled.corto.rsi}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: { ...prev.corto, rsi: !!checked } }))}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: { ...prev.corto, rsi: checked } }))}
                     />
                   </div>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="macd-check" className="font-normal">MACD</Label>
-                    <Checkbox
-                      id="macd-check"
+                    <Label htmlFor="macd-switch" className="font-normal">MACD</Label>
+                    <Switch
+                      id="macd-switch"
                       checked={analysisEnabled.corto.macd}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: { ...prev.corto, macd: !!checked } }))}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: { ...prev.corto, macd: checked } }))}
                     />
                   </div>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="ma-check" className="font-normal">Medias Móviles</Label>
-                    <Checkbox
-                      id="ma-check"
+                    <Label htmlFor="ma-switch" className="font-normal">Medias Móviles</Label>
+                    <Switch
+                      id="ma-switch"
                       checked={analysisEnabled.corto.movingAverages}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: { ...prev.corto, movingAverages: !!checked } }))}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: { ...prev.corto, movingAverages: checked } }))}
                     />
                   </div>
                 </div>
@@ -217,19 +216,19 @@ const Index = () => {
                 <div className="pt-4 border-t space-y-3">
                   <p className="text-sm font-medium">Análisis de Sentimiento</p>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="noticias-check" className="font-normal">Noticias</Label>
-                    <Checkbox
-                      id="noticias-check"
+                    <Label htmlFor="noticias-switch" className="font-normal">Noticias</Label>
+                    <Switch
+                      id="noticias-switch"
                       checked={analysisEnabled.mediano.sentimientoNoticias}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: { ...prev.mediano, sentimientoNoticias: !!checked } }))}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: { ...prev.mediano, sentimientoNoticias: checked } }))}
                     />
                   </div>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="social-check" className="font-normal">Redes Sociales</Label>
-                    <Checkbox
-                      id="social-check"
+                    <Label htmlFor="social-switch" className="font-normal">Redes Sociales</Label>
+                    <Switch
+                      id="social-switch"
                       checked={analysisEnabled.mediano.sentimientoSocial}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: { ...prev.mediano, sentimientoSocial: !!checked } }))}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: { ...prev.mediano, sentimientoSocial: checked } }))}
                     />
                   </div>
                 </div>
@@ -244,27 +243,27 @@ const Index = () => {
                 <div className="pt-4 border-t space-y-3">
                   <p className="text-sm font-medium">Análisis Fundamental</p>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="adopcion-check" className="font-normal">Adopción</Label>
-                    <Checkbox
-                      id="adopcion-check"
+                    <Label htmlFor="adopcion-switch" className="font-normal">Adopción</Label>
+                    <Switch
+                      id="adopcion-switch"
                       checked={analysisEnabled.largo.adopcion}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: { ...prev.largo, adopcion: !!checked } }))}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: { ...prev.largo, adopcion: checked } }))}
                     />
                   </div>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="desarrollo-check" className="font-normal">Desarrollo</Label>
-                    <Checkbox
-                      id="desarrollo-check"
+                    <Label htmlFor="desarrollo-switch" className="font-normal">Desarrollo</Label>
+                    <Switch
+                      id="desarrollo-switch"
                       checked={analysisEnabled.largo.desarrollo}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: { ...prev.largo, desarrollo: !!checked } }))}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: { ...prev.largo, desarrollo: checked } }))}
                     />
                   </div>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="tokenomics-check" className="font-normal">Tokenomics</Label>
-                    <Checkbox
-                      id="tokenomics-check"
+                    <Label htmlFor="tokenomics-switch" className="font-normal">Tokenomics</Label>
+                    <Switch
+                      id="tokenomics-switch"
                       checked={analysisEnabled.largo.tokenomics}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: { ...prev.largo, tokenomics: !!checked } }))}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: { ...prev.largo, tokenomics: checked } }))}
                     />
                   </div>
                 </div>
