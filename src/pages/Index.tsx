@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 import {
   Card,
@@ -24,6 +25,8 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 const chartData = [
   { date: "2025-06-08", price: 3450 },
@@ -44,6 +47,12 @@ const chartConfig = {
 };
 
 const Index = () => {
+  const [analysisEnabled, setAnalysisEnabled] = useState({
+    corto: true,
+    mediano: true,
+    largo: true,
+  });
+
   return (
     <div className="flex flex-col min-h-screen bg-background p-4 sm:p-6 lg:p-8">
       <header className="mb-8">
@@ -103,23 +112,68 @@ const Index = () => {
                 <TabsTrigger value="mediano">Mediano</TabsTrigger>
                 <TabsTrigger value="largo">Largo</TabsTrigger>
               </TabsList>
-              <TabsContent value="corto" className="p-4 text-center">
-                <p className="text-2xl font-bold text-green-600 dark:text-green-400">COMPRAR</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Momentum alcista a corto plazo.
-                </p>
+              <TabsContent value="corto" className="p-4 space-y-4">
+                <div className="text-center">
+                  <p className="text-2xl font-bold text-green-600 dark:text-green-400">COMPRAR</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Momentum alcista a corto plazo.
+                  </p>
+                </div>
+                <div className="pt-4 border-t">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="corto-switch" className="flex flex-col">
+                      <span className="font-semibold">Análisis Técnico</span>
+                      <span className="text-xs font-normal text-muted-foreground">RSI, MACD, Medias Móviles</span>
+                    </Label>
+                    <Switch
+                      id="corto-switch"
+                      checked={analysisEnabled.corto}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: !!checked }))}
+                    />
+                  </div>
+                </div>
               </TabsContent>
-              <TabsContent value="mediano" className="p-4 text-center">
-                <p className="text-2xl font-bold text-yellow-500 dark:text-yellow-400">MANTENER</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Mercado en consolidación.
-                </p>
+              <TabsContent value="mediano" className="p-4 space-y-4">
+                <div className="text-center">
+                  <p className="text-2xl font-bold text-yellow-500 dark:text-yellow-400">MANTENER</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Mercado en consolidación.
+                  </p>
+                </div>
+                <div className="pt-4 border-t">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="mediano-switch" className="flex flex-col">
+                      <span className="font-semibold">Análisis de Sentimiento</span>
+                      <span className="text-xs font-normal text-muted-foreground">Noticias, Redes Sociales</span>
+                    </Label>
+                    <Switch
+                      id="mediano-switch"
+                      checked={analysisEnabled.mediano}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: !!checked }))}
+                    />
+                  </div>
+                </div>
               </TabsContent>
-              <TabsContent value="largo" className="p-4 text-center">
-                <p className="text-2xl font-bold text-green-700 dark:text-green-300">COMPRA FUERTE</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Fundamentales sólidos y perspectiva positiva.
-                </p>
+              <TabsContent value="largo" className="p-4 space-y-4">
+                <div className="text-center">
+                  <p className="text-2xl font-bold text-green-700 dark:text-green-300">COMPRA FUERTE</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Fundamentales sólidos y perspectiva positiva.
+                  </p>
+                </div>
+                <div className="pt-4 border-t">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="largo-switch" className="flex flex-col">
+                      <span className="font-semibold">Análisis Fundamental</span>
+                      <span className="text-xs font-normal text-muted-foreground">Adopción, Desarrollo, Tokenomics</span>
+                    </Label>
+                    <Switch
+                      id="largo-switch"
+                      checked={analysisEnabled.largo}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: !!checked }))}
+                    />
+                  </div>
+                </div>
               </TabsContent>
             </Tabs>
           </CardContent>
