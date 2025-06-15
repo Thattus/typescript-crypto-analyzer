@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
 const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY')
@@ -174,12 +173,12 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'anthropic/claude-3.5-sonnet',
+        model: 'openai/gpt-4o-mini',
         messages: [
           { role: 'user', content: prompt }
         ],
-        temperature: 0.3, // Lower temperature for more consistent JSON output
-        max_tokens: 1000, // Reduced tokens to fit within free tier limits
+        temperature: 0.3,
+        max_tokens: 500, // Reduced tokens further to fit within free tier limits
       }),
     });
 
