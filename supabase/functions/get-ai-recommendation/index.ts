@@ -185,12 +185,12 @@ serve(async (req) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'anthropic/claude-3.5-sonnet',
+        model: 'mistralai/mistral-7b-instruct', // Changed to a more cost-effective model
         messages: [
           { role: 'user', content: prompt }
         ],
         temperature: 0.3,
-        max_tokens: 500,
+        max_tokens: 90, // Reduced to fit within free tier limits
       }),
     });
 
