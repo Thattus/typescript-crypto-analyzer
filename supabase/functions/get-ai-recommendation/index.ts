@@ -1,3 +1,4 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
 const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY')
@@ -127,24 +128,29 @@ serve(async (req) => {
     const content = aiResponse.choices[0].message.content;
     console.log("Raw AI response content:", content);
 
+    let jsonString = content;
+    
+    // Attempt to extract JSON from markdown code block first
+    const markdownMatch = jsonString.match(/```json\s*([\s\S]*?)\s*```/s);
+    if (markdownMatch && markdownMatch[1]) {
+        jsonString = markdownMatch[1];
+    } else {
+        // If no markdown, find the first and last curly brace
+        const firstBrace = jsonString.indexOf('{');
+        const lastBrace = jsonString.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+            jsonString = jsonString.substring(firstBrace, lastBrace + 1);
+        }
+    }
+
     let data;
     try {
-      data = JSON.parse(content);
+      data = JSON.parse(jsonString);
     } catch (e) {
-      console.warn("Could not parse JSON directly. Attempting to extract from string.", e.message);
-      // Use a non-greedy regex to find the first JSON object
-      const jsonMatch = content.match(/\{[\s\S]*?\}/);
-      if (jsonMatch && jsonMatch[0]) {
-        try {
-          data = JSON.parse(jsonMatch[0]);
-        } catch (e2) {
-          console.error("Failed to parse extracted JSON.", e2.message);
-          throw new Error("La respuesta de la IA no contiene un JSON válido.");
-        }
-      } else {
-        console.error("No JSON object found in response string.");
-        throw new Error("No se pudo encontrar un JSON en la respuesta de la IA.");
-      }
+      console.error("Failed to parse JSON from AI response.", e.message);
+      console.error("Original content from AI:", content);
+      console.error("Attempted to parse:", jsonString);
+      throw new Error("La respuesta de la IA no contiene un JSON válido o no se pudo extraer.");
     }
     
     return new Response(
