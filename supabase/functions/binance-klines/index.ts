@@ -1,7 +1,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
-const BINANCE_API_URL = "https://api3.binance.com/api/v3/klines"
+const BINANCE_API_URL = "https://api1.binance.com/api/v3/klines"
 const SYMBOL = "ETHUSDT"
 const INTERVAL = "1d" // Intervalo diario
 const LIMIT = "30" // Últimos 30 días
@@ -46,3 +46,4 @@ serve(async (req) => {
     })
   }
 })
+
