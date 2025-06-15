@@ -7,26 +7,36 @@ type WhaleData = {
   year: number;
 };
 
-export const useWhaleData = () => {
+// Recibe el asset para devolver datos simulados diferentes
+export const useWhaleData = (asset: "ETH" | "BTC" = "ETH") => {
   const [data, setData] = useState<WhaleData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
 
   useEffect(() => {
     setIsLoading(true);
-    // Simulación: reemplaza esto por fetch a edge function en el futuro
+
+    // Demo: diferentes datos fake según activo
     const timeout = setTimeout(() => {
-      setData({
-        week: 32.1,
-        month: 35.8,
-        year: 30.4,
-      });
+      if (asset === "ETH") {
+        setData({
+          week: 32.1,
+          month: 35.8,
+          year: 30.4,
+        });
+      } else {
+        setData({
+          week: 9.6,
+          month: 10.1,
+          year: 11.4,
+        });
+      }
       setIsLoading(false);
       setIsError(false);
     }, 900);
 
     return () => clearTimeout(timeout);
-  }, []);
+  }, [asset]);
 
   return { data, isLoading, isError };
 };

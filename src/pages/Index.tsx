@@ -1,4 +1,3 @@
-
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,8 +9,11 @@ import MetricsCards from "@/components/dashboard/MetricsCards";
 import PriceHistoryChart from "@/components/dashboard/PriceHistoryChart";
 import WhaleMetricsCards from "@/components/dashboard/WhaleMetricsCards";
 import { useWhaleData } from "@/hooks/useWhaleData";
+import { useAsset } from "@/context/AssetContext";
 
 const Index = () => {
+  const { asset } = useAsset();
+
   const fetchBinanceData = async () => {
     const { data, error } = await supabase.functions.invoke('binance-data');
 
@@ -22,21 +24,21 @@ const Index = () => {
   };
 
   const { data: binanceData, isFetching, isError, error, refetch } = useQuery({
-    queryKey: ['binanceTicker'],
+    queryKey: ['binanceTicker', asset],
     queryFn: fetchBinanceData,
-    refetchInterval: 30000, // Actualiza los datos cada 30 segundos
+    refetchInterval: 30000,
   });
 
   useEffect(() => {
     if (isError) {
-        toast.error(`Error al obtener datos de Binance: ${error.message}`);
+      toast.error(`Error al obtener datos de Binance: ${error.message}`);
     }
   }, [isError, error]);
 
   const priceChangePercent = binanceData ? parseFloat(binanceData.priceChangePercent) : null;
   const isPositiveChange = priceChangePercent === null || priceChangePercent >= 0;
 
-  const whale = useWhaleData();
+  const whale = useWhaleData(asset);
 
   return (
     <div className="flex flex-col min-h-screen bg-background p-4 sm:p-6 lg:p-8">
