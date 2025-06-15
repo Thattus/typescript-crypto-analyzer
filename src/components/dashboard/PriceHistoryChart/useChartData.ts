@@ -1,9 +1,22 @@
 
 import { useState, useMemo, useCallback } from "react";
-import { ChartTimeRange, AssetSymbol, ChartDataState, isValidAssetSymbol, isValidTimeRange } from "./types";
+import { ChartTimeRange, AssetSymbol, ChartDataState, BinancePriceData, isValidAssetSymbol, isValidTimeRange } from "./types";
 import { BINANCE_INTERVAL_CONFIGURATIONS } from "./constants";
 import { convertAssetToTradingSymbol } from "./utils";
 import { useBinanceKlineCache } from "@/hooks/useBinanceCache";
+
+// Transform BinanceKlineData to BinancePriceData format
+const transformKlineDataToPriceData = (klineData: any[]): BinancePriceData[] => {
+  return klineData.map(item => ({
+    timestamp: item.date,
+    closePrice: item.close,
+    openPrice: item.open,
+    highPrice: item.high,
+    lowPrice: item.low,
+    closingPrice: item.close,
+    tradingVolume: item.volume,
+  }));
+};
 
 export const useOptimizedChartData = (cryptoAsset: AssetSymbol): ChartDataState & {
   selectedTimeRange: ChartTimeRange;
@@ -37,6 +50,12 @@ export const useOptimizedChartData = (cryptoAsset: AssetSymbol): ChartDataState 
     chartQueryConfiguration.limit
   );
 
+  // Transform the data to match expected format
+  const transformedPriceData = useMemo(() => {
+    if (!binanceDataQueryResult.data) return undefined;
+    return transformKlineDataToPriceData(binanceDataQueryResult.data);
+  }, [binanceDataQueryResult.data]);
+
   const handleTimeRangeSelection = useCallback((newTimeRange: ChartTimeRange) => {
     if (!isValidTimeRange(newTimeRange)) {
       console.error(`Invalid time range selection attempted: ${newTimeRange}`);
@@ -48,7 +67,7 @@ export const useOptimizedChartData = (cryptoAsset: AssetSymbol): ChartDataState 
   return {
     selectedTimeRange,
     handleTimeRangeSelection,
-    priceData: binanceDataQueryResult.data,
+    priceData: transformedPriceData,
     isLoadingData: binanceDataQueryResult.isLoading,
     hasDataError: binanceDataQueryResult.isError,
     dataFetchError: binanceDataQueryResult.error,

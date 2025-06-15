@@ -27,11 +27,6 @@ export interface BinancePriceData {
   tradingVolume: number;
 }
 
-// Validation interfaces for better type safety
-export interface ValidatedChartProps {
-  asset: AssetSymbol;
-}
-
 export interface ChartDataState {
   priceData: BinancePriceData[] | undefined;
   isLoadingData: boolean;
