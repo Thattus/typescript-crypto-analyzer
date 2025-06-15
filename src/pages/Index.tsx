@@ -1,12 +1,154 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+
+import { ArrowUp } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+} from "recharts";
+
+const chartData = [
+  { date: "2025-06-08", price: 3450 },
+  { date: "2025-06-09", price: 3500 },
+  { date: "2025-06-10", price: 3520 },
+  { date: "2025-06-11", price: 3480 },
+  { date: "2025-06-12", price: 3600 },
+  { date: "2025-06-13", price: 3580 },
+  { date: "2025-06-14", price: 3650 },
+  { date: "2025-06-15", price: 3700 },
+];
+
+const chartConfig = {
+  price: {
+    label: "Precio (USD)",
+    color: "hsl(var(--primary))",
+  },
+};
 
 const Index = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="flex flex-col min-h-screen bg-background p-4 sm:p-6 lg:p-8">
+      <header className="mb-8">
+        <h1 className="text-3xl font-bold">Panel de Trading de Criptomonedas</h1>
+        <p className="text-muted-foreground">
+          Mostrando datos para Ethereum (ETH) de Binance (simulado)
+        </p>
+      </header>
+
+      <main className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Precio Actual</CardTitle>
+            <span className="text-muted-foreground">$</span>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold">$3,700.00</p>
+            <p className="text-xs text-muted-foreground">
+              Al {new Date().toLocaleDateString("es-ES")}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Cambio en 24h</CardTitle>
+            <ArrowUp className="h-4 w-4 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold text-green-500">+5.2%</p>
+            <p className="text-xs text-muted-foreground">
+              En comparación con ayer
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Capitalización de Mercado</CardTitle>
+           </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold">$444.5B</p>
+            <p className="text-xs text-muted-foreground">
+              Valor total de mercado
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-primary/10 border-primary">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Recomendación IA</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-bold text-green-600 dark:text-green-400">COMPRAR</p>
+            <p className="text-xs text-muted-foreground">
+              Basado en análisis técnico y de sentimiento
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="sm:col-span-2 lg:col-span-4">
+          <CardHeader>
+            <CardTitle>Historial de Precios de Ethereum (ETH)</CardTitle>
+          </CardHeader>
+          <CardContent className="pl-2">
+            <ChartContainer config={chartConfig} className="h-[300px] w-full">
+              <LineChart
+                data={chartData}
+                margin={{ top: 5, right: 20, left: 10, bottom: 0 }}
+              >
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  tickFormatter={(value) => {
+                    const date = new Date(value);
+                    return date.toLocaleDateString("es-ES", { month: 'short', day: 'numeric' });
+                  }}
+                />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  domain={['dataMin - 100', 'dataMax + 100']}
+                  tickFormatter={(value) => `$${value}`}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent 
+                    indicator="dot" 
+                    formatter={(value) => [`$${(value as number).toFixed(2)}`, 'Precio']}
+                    labelFormatter={(label) => new Date(label).toLocaleDateString("es-ES", {
+                      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                    })}
+                  />}
+                />
+                <Line
+                  dataKey="price"
+                  type="monotone"
+                  stroke="var(--color-price)"
+                  strokeWidth={2}
+                  dot={true}
+                  activeDot={{ r: 8 }}
+                />
+              </LineChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
+      </main>
     </div>
   );
 };
