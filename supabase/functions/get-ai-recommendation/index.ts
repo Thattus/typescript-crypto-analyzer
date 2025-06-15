@@ -1,4 +1,3 @@
-
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
 const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY')
@@ -31,31 +30,28 @@ function constructPrompt(term: string, indicators: Record<string, boolean>): str
 
     const termMap: Record<string, any> = {
         corto: {
-            plazo: "corto plazo (1-7 días)",
-            ejemplo: `{
-                "tendencia": "Lateral con sesgo alcista",
-                "analisis": "El RSI (45) está en zona neutral, pero el MACD muestra un posible cruce alcista inminente. Volumen estable.",
-                "recomendacion": "COMPRAR",
-                "justificacion": "Potencial de ruptura al alza en el corto plazo si el volumen aumenta."
-            }`
+            plazo: "corto plazo, generando una recomendación para cada uno de los próximos 7 días",
+            periodo: "dia",
+            ejemplo: `[
+                { "dia": 1, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Cruce de medias móviles." },
+                { "dia": 2, "tendencia": "Lateral", "recomendacion": "MANTENER", "justificacion": "Volumen decreciente." }
+            ]`
         },
         mediano: {
-            plazo: "mediano plazo (1 semana - 3 meses)",
-            ejemplo: `{
-                "tendencia": "Acumulación",
-                "analisis": "El precio se mantiene sobre el soporte clave de $3,000. El sentimiento en redes es ligeramente positivo.",
-                "recomendacion": "MANTENER",
-                "justificacion": "Esperar una confirmación de la tendencia antes de tomar una posición más fuerte."
-            }`
+            plazo: "mediano plazo, generando una recomendación para cada uno de los próximos 3 meses",
+            periodo: "mes",
+            ejemplo: `[
+                { "mes": 1, "tendencia": "Acumulación", "recomendacion": "MANTENER", "justificacion": "Esperando catalizadores." },
+                { "mes": 2, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Resultados positivos." }
+            ]`
         },
         largo: {
-            plazo: "largo plazo (3-5 años)",
-            ejemplo: `{
-                "tendencia": "Alcista estructural",
-                "analisis": "La adopción institucional sigue creciendo y el desarrollo del protocolo es constante. Tokenomics sólidos.",
-                "recomendacion": "COMPRA FUERTE",
-                "justificacion": "Los fundamentales a largo plazo para Ethereum siguen siendo muy positivos."
-            }`
+            plazo: "largo plazo, generando una recomendación para cada uno de los próximos 3 años",
+            periodo: "año",
+            ejemplo: `[
+                { "año": 1, "tendencia": "Alcista estructural", "recomendacion": "COMPRA FUERTE", "justificacion": "Adopción institucional." },
+                { "año": 2, "tendencia": "Alcista", "recomendacion": "MANTENER", "justificacion": "Crecimiento sostenido." }
+            ]`
         }
     };
 
@@ -65,31 +61,29 @@ function constructPrompt(term: string, indicators: Record<string, boolean>): str
 
 Para que la simulación sea realista, tus análisis deben ser variados y plausibles. Basa tu recomendación en una interpretación creíble de los indicadores seleccionados.
 
-IMPORTANTE: Tu respuesta DEBE ser ÚNICAMENTE un objeto JSON válido, sin texto adicional, explicaciones, comentarios o texto fuera del JSON. No uses bloques de código markdown ni texto antes o después del JSON.
+IMPORTANTE: Tu respuesta DEBE ser ÚNICAMENTE un array JSON válido, sin texto adicional, explicaciones, comentarios o texto fuera del JSON. No uses bloques de código markdown ni texto antes o después del JSON.
 
-El objeto JSON debe tener exactamente estas cuatro claves:
-1. "tendencia": Un string breve describiendo la tendencia actual (ej: "Alcista", "Bajista", "Lateral", "Acumulación").
-2. "analisis": Un string con un análisis conciso (máximo 25 palabras) basado en los indicadores.
+El array JSON debe contener objetos con estas cuatro claves:
+1. "${termInfo.periodo}": Un número que representa el día, mes o año.
+2. "tendencia": Un string breve describiendo la tendencia (ej: "Alcista", "Bajista", "Lateral").
 3. "recomendacion": Un string que debe ser uno de los siguientes valores exactos: 'COMPRA FUERTE', 'COMPRAR', 'MANTENER', 'VENDER', 'VENTA FUERTE'.
-4. "justificacion": Un string con una justificación breve (máximo 20 palabras) para tu recomendación.
+4. "justificacion": Un string con una justificación breve (máximo 20 palabras).
 
 Ejemplo de respuesta válida para ${termInfo.plazo}:
 ${termInfo.ejemplo}
 
-Responde SOLO con el JSON, sin texto adicional.`;
+Responde SOLO con el JSON array, sin texto adicional.`;
 }
 
 function extractJSON(content: string): string {
     console.log("Attempting to extract JSON from:", content);
     
-    // Remove any leading/trailing whitespace
     content = content.trim();
     
-    // Try multiple extraction strategies
     const strategies = [
-        // Strategy 1: Already pure JSON
+        // Strategy 1: Already pure JSON (object or array)
         () => {
-            if (content.startsWith('{') && content.endsWith('}')) {
+            if ((content.startsWith('{') && content.endsWith('}')) || (content.startsWith('[') && content.endsWith(']'))) {
                 return content;
             }
             return null;
@@ -97,62 +91,21 @@ function extractJSON(content: string): string {
         
         // Strategy 2: Extract from markdown code block
         () => {
-            const markdownMatch = content.match(/```(?:json)?\s*(\{[\s\S]*?\})\s*```/s);
+            const markdownMatch = content.match(/```(?:json)?\s*([\[\{][\s\S]*?[\]\}])\s*```/s);
             if (markdownMatch && markdownMatch[1]) {
                 return markdownMatch[1].trim();
             }
             return null;
         },
         
-        // Strategy 3: Find JSON object between curly braces (greedy)
+        // Strategy 3: Find JSON object or array between brackets/braces (greedy)
         () => {
-            const match = content.match(/\{[\s\S]*\}/s);
+            const match = content.match(/[\[\{][\s\S]*[\]\}]/s);
             if (match && match[0]) {
                 return match[0].trim();
             }
             return null;
         },
-        
-        // Strategy 4: Find JSON object by counting braces
-        () => {
-            const firstBrace = content.indexOf('{');
-            if (firstBrace === -1) return null;
-            
-            let braceCount = 0;
-            let inString = false;
-            let escapeNext = false;
-            
-            for (let i = firstBrace; i < content.length; i++) {
-                const char = content[i];
-                
-                if (escapeNext) {
-                    escapeNext = false;
-                    continue;
-                }
-                
-                if (char === '\\') {
-                    escapeNext = true;
-                    continue;
-                }
-                
-                if (char === '"' && !escapeNext) {
-                    inString = !inString;
-                    continue;
-                }
-                
-                if (!inString) {
-                    if (char === '{') {
-                        braceCount++;
-                    } else if (char === '}') {
-                        braceCount--;
-                        if (braceCount === 0) {
-                            return content.substring(firstBrace, i + 1).trim();
-                        }
-                    }
-                }
-            }
-            return null;
-        }
     ];
     
     // Try each strategy
@@ -192,10 +145,11 @@ serve(async (req) => {
     const prompt = constructPrompt(term, indicators);
     
     if (prompt === "No indicators selected.") {
-        const data = {
+        const data = [{
             recommendation: "SIN DATOS",
-            description: "Seleccione al menos un indicador."
-        }
+            tendencia: "N/A",
+            justificacion: "Seleccione al menos un indicador."
+        }]
         return new Response(JSON.stringify(data), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
@@ -250,13 +204,11 @@ serve(async (req) => {
         console.error("JSON extraction failed:", extractError.message);
         console.error("Original content:", content);
         
-        // Fallback: return a default response instead of failing
-        const data = {
+        const data = [{
             tendencia: "Sin datos",
-            analisis: "No se pudo procesar la respuesta de la IA",
             recomendacion: "MANTENER",
-            justificacion: "Error en el procesamiento"
-        };
+            justificacion: "No se pudo procesar la respuesta de la IA"
+        }];
         
         return new Response(JSON.stringify(data), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -271,13 +223,11 @@ serve(async (req) => {
         console.error("JSON parsing failed:", parseError.message);
         console.error("Attempted to parse:", jsonString);
         
-        // Fallback: return a default response instead of failing
-        const data = {
+        const data = [{
             tendencia: "Sin datos",
-            analisis: "Error al procesar la respuesta",
             recomendacion: "MANTENER",
             justificacion: "Respuesta inválida de la IA"
-        };
+        }];
         
         return new Response(JSON.stringify(data), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -285,24 +235,31 @@ serve(async (req) => {
     }
 
     // Validate the response structure
-    const requiredFields = ['tendencia', 'analisis', 'recomendacion', 'justificacion'];
-    const missingFields = requiredFields.filter(field => !data[field]);
-    
-    if (missingFields.length > 0) {
-        console.error("Missing required fields:", missingFields);
-        console.error("Received data:", data);
-        
-        // Fill missing fields with defaults
-        if (!data.tendencia) data.tendencia = "Sin datos";
-        if (!data.analisis) data.analisis = "Análisis no disponible";
-        if (!data.recomendacion) data.recomendacion = "MANTENER";
-        if (!data.justificacion) data.justificacion = "Datos insuficientes";
+    if (!Array.isArray(data)) {
+        console.error("La respuesta de la IA no es un array:", data);
+        throw new Error("La respuesta de la IA no es un array.");
     }
     
-    console.log("Returning successful response:", data);
+    const periodKey = term === 'corto' ? 'dia' : term === 'mediano' ? 'mes' : 'año';
+    const requiredFields = [periodKey, 'tendencia', 'recomendacion', 'justificacion'];
+
+    const validatedData = data.map((item: any) => {
+        const validatedItem: any = { ...item };
+        const missingFields = requiredFields.filter(field => !item[field]);
+        if (missingFields.length > 0) {
+            console.warn(`Faltan campos en el item: ${missingFields.join(', ')}`, item);
+            if (validatedItem[periodKey] === undefined) validatedItem[periodKey] = 0;
+            if (!validatedItem.tendencia) validatedItem.tendencia = "Sin datos";
+            if (!validatedItem.recomendacion) validatedItem.recomendacion = "MANTENER";
+            if (!validatedItem.justificacion) validatedItem.justificacion = "Datos insuficientes";
+        }
+        return validatedItem;
+    });
+    
+    console.log("Returning successful response:", validatedData);
     
     return new Response(
-      JSON.stringify(data),
+      JSON.stringify(validatedData),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     )
   } catch (error) {

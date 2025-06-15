@@ -1,15 +1,15 @@
-
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-interface RecommendationData {
-  tendencia: string;
-  analisis: string;
-  recomendacion: string;
-  justificacion: string;
+export interface RecommendationItem {
+    [key: string]: number | string; // para dia, mes, año
+    tendencia: string;
+    recomendacion: string;
+    justificacion: string;
 }
+export type RecommendationData = RecommendationItem[];
 
 export interface TermRecommendation {
     data: RecommendationData | null;
@@ -39,15 +39,19 @@ const validateIndicators = (indicators: any, term: Term): boolean => {
 
 // Validación de datos de recomendación
 const validateRecommendationData = (data: any): data is RecommendationData => {
-    return data &&
-           typeof data.tendencia === 'string' &&
-           typeof data.analisis === 'string' &&
-           typeof data.recomendacion === 'string' &&
-           typeof data.justificacion === 'string' &&
-           data.tendencia.trim().length > 0 &&
-           data.analisis.trim().length > 0 &&
-           data.recomendacion.trim().length > 0 &&
-           data.justificacion.trim().length > 0;
+    if (!Array.isArray(data)) {
+        console.error("Validation failed: Data is not an array.", data);
+        return false;
+    }
+    if (data.length === 0) return true; // Empty array is valid
+
+    return data.every(item => 
+        item &&
+        typeof item.tendencia === 'string' &&
+        typeof item.recomendacion === 'string' &&
+        typeof item.justificacion === 'string' &&
+        (item.dia !== undefined || item.mes !== undefined || item.año !== undefined)
+    );
 };
 
 const initialAnalysisEnabled = {

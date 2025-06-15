@@ -1,6 +1,5 @@
-
 import { Skeleton } from "@/components/ui/skeleton";
-import { TermRecommendation } from "@/hooks/useRecommendation";
+import { TermRecommendation, RecommendationItem } from "@/hooks/useRecommendation";
 
 // Función optimizada para determinar el color de la recomendación
 const getRecColor = (recommendation?: string): string => {
@@ -86,45 +85,51 @@ const AnalysisDisplay = ({ recommendation }: AnalysisDisplayProps) => {
         );
     }
 
-    // Validación adicional de datos
-    if (!data || typeof data !== 'object') {
-        console.warn('AnalysisDisplay: datos de recomendación nulos o inválidos');
+    if (!data || !Array.isArray(data) || data.length === 0) {
         return (
             <div className="text-center">
                 <p className="text-lg font-bold text-muted-foreground">Sin datos</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                    No hay información disponible
+                    No hay información disponible.
                 </p>
             </div>
         );
     }
-
-    // Sanitizar y validar campos de datos
-    const tendencia = sanitizeText(data.tendencia);
-    const analisis = sanitizeText(data.analisis);
-    const recomendacion = sanitizeText(data.recomendacion);
-    const justificacion = sanitizeText(data.justificacion);
     
-    const color = getRecColor(recomendacion);
+    const getPeriodKeyAndLabel = (item: RecommendationItem): [string, string | number] => {
+        if (item.dia !== undefined) return [`Día ${item.dia}`, item.dia];
+        if (item.mes !== undefined) return [`Mes ${item.mes}`, item.mes];
+        if (item.año !== undefined) return [`Año ${item.año}`, item.año];
+        return ['Período', 'N/A'];
+    }
 
     return (
-        <div className="space-y-3 text-sm" role="region" aria-label="Análisis de recomendación">
-            <div className="flex justify-between items-center">
-                <span className="font-semibold text-muted-foreground">Tendencia:</span>
-                <span className="font-bold" title={tendencia}>{tendencia}</span>
-            </div>
-            <div>
-                <p className="font-semibold text-muted-foreground mb-1">Análisis:</p>
-                <p className="text-foreground/90" title={analisis}>{analisis}</p>
-            </div>
-            <div className="flex justify-between items-baseline pt-3 border-t">
-                 <p className={`text-xl font-bold ${color}`} title={recomendacion}>
-                    {recomendacion}
-                 </p>
-                 <p className="text-xs text-muted-foreground text-right max-w-[60%]" title={justificacion}>
-                    {justificacion}
-                 </p>
-            </div>
+        <div className="space-y-3" role="region" aria-label="Análisis de recomendación">
+            {data.map((item, index) => {
+                const [label, key] = getPeriodKeyAndLabel(item);
+                const color = getRecColor(item.recomendacion as string);
+                
+                const tendencia = sanitizeText(item.tendencia as string);
+                const recomendacion = sanitizeText(item.recomendacion as string);
+                const justificacion = sanitizeText(item.justificacion as string);
+                
+                return (
+                    <div key={`${key}-${index}`} className="p-3 border rounded-lg space-y-2 text-sm bg-background/50 shadow-sm">
+                        <div className="flex justify-between items-center">
+                            <span className="font-bold text-base">{label}</span>
+                            <span className="font-semibold text-muted-foreground" title={tendencia}>{tendencia}</span>
+                        </div>
+                        <div className="flex justify-between items-baseline pt-2 border-t mt-2">
+                             <p className={`text-lg font-bold ${color}`} title={recomendacion}>
+                                {recomendacion}
+                             </p>
+                             <p className="text-xs text-muted-foreground text-right max-w-[60%]" title={justificacion}>
+                                {justificacion}
+                             </p>
+                        </div>
+                    </div>
+                )
+            })}
         </div>
     );
 };
