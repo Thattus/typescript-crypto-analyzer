@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 import {
@@ -54,8 +53,15 @@ const Index = () => {
       macd: true,
       movingAverages: true,
     },
-    mediano: true,
-    largo: true,
+    mediano: {
+      sentimientoNoticias: true,
+      sentimientoSocial: true,
+    },
+    largo: {
+      adopcion: true,
+      desarrollo: true,
+      tokenomics: true,
+    },
   });
 
   const getShortTermRecommendation = () => {
@@ -74,7 +80,38 @@ const Index = () => {
     return { text: 'SIN DATOS', color: 'text-muted-foreground', description: 'Seleccione al menos un indicador.' };
   };
 
+  const getMediumTermRecommendation = () => {
+    const { sentimientoNoticias, sentimientoSocial } = analysisEnabled.mediano;
+    const enabledCount = [sentimientoNoticias, sentimientoSocial].filter(Boolean).length;
+
+    if (enabledCount === 2) {
+      return { text: 'COMPRAR', color: 'text-green-600 dark:text-green-400', description: 'Sentimiento general positivo.' };
+    }
+    if (enabledCount === 1) {
+      return { text: 'MANTENER', color: 'text-yellow-500 dark:text-yellow-400', description: 'Señales de sentimiento mixtas.' };
+    }
+    return { text: 'SIN DATOS', color: 'text-muted-foreground', description: 'Seleccione al menos un indicador de sentimiento.' };
+  };
+
+  const getLongTermRecommendation = () => {
+    const { adopcion, desarrollo, tokenomics } = analysisEnabled.largo;
+    const enabledCount = [adopcion, desarrollo, tokenomics].filter(Boolean).length;
+
+    if (enabledCount === 3) {
+      return { text: 'COMPRA FUERTE', color: 'text-green-700 dark:text-green-300', description: 'Fundamentales sólidos y perspectiva positiva.' };
+    }
+    if (enabledCount === 2) {
+      return { text: 'COMPRAR', color: 'text-green-600 dark:text-green-400', description: 'Fundamentales mayormente positivos.' };
+    }
+    if (enabledCount === 1) {
+      return { text: 'MANTENER', color: 'text-yellow-500 dark:text-yellow-400', description: 'Fundamentales mixtos. Observar.' };
+    }
+    return { text: 'SIN DATOS', color: 'text-muted-foreground', description: 'Seleccione al menos un indicador fundamental.' };
+  };
+
   const shortTermRec = getShortTermRecommendation();
+  const mediumTermRec = getMediumTermRecommendation();
+  const longTermRec = getLongTermRecommendation();
 
   return (
     <div className="flex flex-col min-h-screen bg-background p-4 sm:p-6 lg:p-8">
@@ -172,42 +209,62 @@ const Index = () => {
               </TabsContent>
               <TabsContent value="mediano" className="p-4 space-y-4">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-yellow-500 dark:text-yellow-400">MANTENER</p>
+                  <p className={`text-2xl font-bold ${mediumTermRec.color}`}>{mediumTermRec.text}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Mercado en consolidación.
+                    {mediumTermRec.description}
                   </p>
                 </div>
-                <div className="pt-4 border-t">
+                <div className="pt-4 border-t space-y-3">
+                  <p className="text-sm font-medium">Análisis de Sentimiento</p>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="mediano-switch" className="flex flex-col">
-                      <span className="font-semibold">Análisis de Sentimiento</span>
-                      <span className="text-xs font-normal text-muted-foreground">Noticias, Redes Sociales</span>
-                    </Label>
-                    <Switch
-                      id="mediano-switch"
-                      checked={analysisEnabled.mediano}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: !!checked }))}
+                    <Label htmlFor="noticias-check" className="font-normal">Noticias</Label>
+                    <Checkbox
+                      id="noticias-check"
+                      checked={analysisEnabled.mediano.sentimientoNoticias}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: { ...prev.mediano, sentimientoNoticias: !!checked } }))}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="social-check" className="font-normal">Redes Sociales</Label>
+                    <Checkbox
+                      id="social-check"
+                      checked={analysisEnabled.mediano.sentimientoSocial}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, mediano: { ...prev.mediano, sentimientoSocial: !!checked } }))}
                     />
                   </div>
                 </div>
               </TabsContent>
               <TabsContent value="largo" className="p-4 space-y-4">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-green-700 dark:text-green-300">COMPRA FUERTE</p>
+                  <p className={`text-2xl font-bold ${longTermRec.color}`}>{longTermRec.text}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Fundamentales sólidos y perspectiva positiva.
+                    {longTermRec.description}
                   </p>
                 </div>
-                <div className="pt-4 border-t">
+                <div className="pt-4 border-t space-y-3">
+                  <p className="text-sm font-medium">Análisis Fundamental</p>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="largo-switch" className="flex flex-col">
-                      <span className="font-semibold">Análisis Fundamental</span>
-                      <span className="text-xs font-normal text-muted-foreground">Adopción, Desarrollo, Tokenomics</span>
-                    </Label>
-                    <Switch
-                      id="largo-switch"
-                      checked={analysisEnabled.largo}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: !!checked }))}
+                    <Label htmlFor="adopcion-check" className="font-normal">Adopción</Label>
+                    <Checkbox
+                      id="adopcion-check"
+                      checked={analysisEnabled.largo.adopcion}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: { ...prev.largo, adopcion: !!checked } }))}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="desarrollo-check" className="font-normal">Desarrollo</Label>
+                    <Checkbox
+                      id="desarrollo-check"
+                      checked={analysisEnabled.largo.desarrollo}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: { ...prev.largo, desarrollo: !!checked } }))}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="tokenomics-check" className="font-normal">Tokenomics</Label>
+                    <Checkbox
+                      id="tokenomics-check"
+                      checked={analysisEnabled.largo.tokenomics}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, largo: { ...prev.largo, tokenomics: !!checked } }))}
                     />
                   </div>
                 </div>
