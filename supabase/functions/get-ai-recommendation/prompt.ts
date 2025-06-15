@@ -23,27 +23,24 @@ export function constructPrompt(term: string, indicators: Record<string, boolean
 
     const termMap: Record<string, any> = {
         corto: {
-            plazo: "corto plazo, generando una recomendación para cada uno de los próximos 7 días",
+            plazo: "corto plazo (próximo día)",
             periodo: "dia",
             ejemplo: `[
-                { "dia": 1, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Cruce de medias móviles." },
-                { "dia": 2, "tendencia": "Lateral", "recomendacion": "MANTENER", "justificacion": "Volumen decreciente." }
+                { "dia": 1, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Análisis basado en indicadores técnicos para 24h." }
             ]`
         },
         mediano: {
-            plazo: "mediano plazo, generando una recomendación para cada uno de los próximos 3 meses",
+            plazo: "mediano plazo (horizonte de 30 días)",
             periodo: "mes",
             ejemplo: `[
-                { "mes": 1, "tendencia": "Acumulación", "recomendacion": "MANTENER", "justificacion": "Esperando catalizadores." },
-                { "mes": 2, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Resultados positivos." }
+                { "mes": 1, "tendencia": "Acumulación", "recomendacion": "MANTENER", "justificacion": "Análisis de sentimiento para los próximos 30 días." }
             ]`
         },
         largo: {
-            plazo: `largo plazo, generando una recomendación para cada uno de los próximos 3 años (comenzando desde el año actual, que es ${currentYear})`,
+            plazo: `largo plazo (horizonte de 365 días)`,
             periodo: "año",
             ejemplo: `[
-                { "año": ${currentYear}, "tendencia": "Alcista estructural", "recomendacion": "COMPRA FUERTE", "justificacion": "Adopción institucional." },
-                { "año": ${currentYear + 1}, "tendencia": "Alcista", "recomendacion": "MANTENER", "justificacion": "Crecimiento sostenido." }
+                { "año": ${currentYear}, "tendencia": "Alcista estructural", "recomendacion": "COMPRA FUERTE", "justificacion": "Análisis fundamental para el próximo año." }
             ]`
         }
     };
@@ -51,29 +48,29 @@ export function constructPrompt(term: string, indicators: Record<string, boolean
     const assetName = asset === "BTC" ? "Bitcoin (BTC)" : "Ethereum (ETH)";
     const termInfo = termMap[term] || termMap['corto'];
 
-    // Solo para 'largo', incluir instrucción explícita del año inicial
     const largoInstruccion = term === 'largo'
-        ? `El primer objeto debe tener el campo "año" igual a ${currentYear}, el segundo objeto igual a ${currentYear + 1}, el tercero igual a ${currentYear + 2}.`
+        ? `El objeto en el array debe tener el campo "año" con el valor ${currentYear}.`
         : "";
 
     return `Eres un analista experto en criptomonedas. Tu tarea es generar un análisis de trading para ${assetName} para un horizonte de ${termInfo.plazo}, enfocándote en los siguientes indicadores simulados: ${translatedIndicators}.
 
-Para que la simulación sea realista, tus análisis deben ser variados y plausibles. Basa tu recomendación en una interpretación creíble de los indicadores seleccionados.
+Para que la simulación sea realista, tu análisis debe ser plausible y basado en una interpretación creíble de los indicadores seleccionados.
 
-IMPORTANTE: Tu respuesta DEBE ser ÚNICAMENTE un array JSON válido, sin texto adicional, explicaciones, comentarios o texto fuera del JSON. No uses bloques de código markdown ni texto antes o después del JSON.
+IMPORTANTE: Tu respuesta DEBE ser ÚNICAMENTE un array JSON válido que contenga **un solo objeto**, sin texto adicional, explicaciones, comentarios o texto fuera del JSON. No uses bloques de código markdown ni texto antes o después del JSON.
 
-El array JSON debe contener objetos con estas cuatro claves:
-1. "${termInfo.periodo}": Un número que representa el día, mes o año.
+El array JSON debe contener un único objeto con estas cuatro claves:
+1. "${termInfo.periodo}": Un número. Para el campo "${termInfo.periodo}", usa el valor 1 si el periodo es 'dia' o 'mes', y ${currentYear} si es 'año'.
 2. "tendencia": Un string breve describiendo la tendencia (ej: "Alcista", "Bajista", "Lateral").
 3. "recomendacion": Un string que debe ser uno de los siguientes valores exactos: 'COMPRA FUERTE', 'COMPRAR', 'MANTENER', 'VENDER', 'VENTA FUERTE'.
-4. "justificacion": Un string con una justificación breve (máximo 20 palabras).
+4. "justificacion": Un string con una justificación breve (máximo 20 palabras) que refleje el análisis para el horizonte de tiempo especificado.
 
 ${largoInstruccion}
 
 Ejemplo de respuesta válida para ${termInfo.plazo}:
 ${termInfo.ejemplo}
 
-Tu respuesta NO debe tener más de **3 objetos** en el array en ningún caso. Si hay que recortar entonces muestra solo los 3 primeros períodos.
+Tu respuesta DEBE contener solo **1 objeto** en el array.
 
 Responde SOLO con el JSON array, sin texto adicional.`;
 }
+
