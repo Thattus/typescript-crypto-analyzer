@@ -1,23 +1,30 @@
+
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 
 const BINANCE_API_URL = "https://api.binance.us/api/v3/ticker/24hr"
-const SYMBOL = "ETHUSDT"
+const DEFAULT_SYMBOL = "ETHUSDT"
 
 serve(async (req) => {
-  // Este encabezado es necesario para que los navegadores permitan
-  // las solicitudes desde tu aplicación a esta función.
   const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   }
 
-  // Responde inmediatamente a las solicitudes 'OPTIONS' de pre-vuelo.
+  // Opciones de pre-vuelo CORS
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
 
+  let symbol = DEFAULT_SYMBOL;
   try {
-    const response = await fetch(`${BINANCE_API_URL}?symbol=${SYMBOL}`)
+    if (req.method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      if (body && typeof body.symbol === 'string') {
+        symbol = body.symbol;
+      }
+    }
+
+    const response = await fetch(`${BINANCE_API_URL}?symbol=${symbol}`)
 
     if (!response.ok) {
       const errorBody = await response.text();

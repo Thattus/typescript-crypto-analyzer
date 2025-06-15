@@ -1,8 +1,8 @@
+
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-
 import Header from "@/components/dashboard/Header";
 import RecommendationCard from "@/components/dashboard/RecommendationCard";
 import MetricsCards from "@/components/dashboard/MetricsCards";
@@ -11,12 +11,16 @@ import WhaleMetricsCards from "@/components/dashboard/WhaleMetricsCards";
 import { useWhaleData } from "@/hooks/useWhaleData";
 import { useAsset } from "@/context/AssetContext";
 
+const assetToSymbol = (asset: "ETH" | "BTC") =>
+  asset === "BTC" ? "BTCUSDT" : "ETHUSDT";
+
 const Index = () => {
   const { asset } = useAsset();
 
   const fetchBinanceData = async () => {
-    const { data, error } = await supabase.functions.invoke('binance-data');
-
+    const { data, error } = await supabase.functions.invoke('binance-data', {
+      body: { symbol: assetToSymbol(asset) },
+    });
     if (error) {
       throw new Error(error.message);
     }
@@ -63,7 +67,7 @@ const Index = () => {
           />
         </div>
 
-        <PriceHistoryChart />
+        <PriceHistoryChart asset={asset} />
       </main>
     </div>
   );

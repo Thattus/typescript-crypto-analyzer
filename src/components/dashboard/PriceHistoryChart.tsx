@@ -30,9 +30,21 @@ const chartConfig = {
   },
 };
 
-const PriceHistoryChart = () => {
+type PriceHistoryChartProps = {
+  asset: "ETH" | "BTC";
+};
+
+const assetToSymbol = (asset: "ETH" | "BTC") =>
+  asset === "BTC" ? "BTCUSDT" : "ETHUSDT";
+
+const assetToName = (asset: "ETH" | "BTC") =>
+  asset === "BTC" ? "Bitcoin (BTC)" : "Ethereum (ETH)";
+
+const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
   const fetchPriceHistory = async () => {
-    const { data, error } = await supabase.functions.invoke('binance-klines');
+    const { data, error } = await supabase.functions.invoke('binance-klines', {
+      body: { symbol: assetToSymbol(asset) },
+    });
     if (error) {
       throw new Error(error.message);
     }
@@ -40,7 +52,7 @@ const PriceHistoryChart = () => {
   };
 
   const { data: chartData, isLoading, isError, error } = useQuery({
-    queryKey: ['binanceKlines'],
+    queryKey: ['binanceKlines', asset],
     queryFn: fetchPriceHistory,
     staleTime: 1000 * 60 * 60, // 1 hora
   });
@@ -54,7 +66,9 @@ const PriceHistoryChart = () => {
   return (
     <Card className="sm:col-span-2 lg:col-span-4">
       <CardHeader>
-        <CardTitle>Historial de Precios de Ethereum (ETH) - Últimos 30 días</CardTitle>
+        <CardTitle>
+          Historial de Precios de {assetToName(asset)} - Últimos 30 días
+        </CardTitle>
       </CardHeader>
       <CardContent className="pl-2">
         {isLoading && (
@@ -81,7 +95,6 @@ const PriceHistoryChart = () => {
                 tickMargin={8}
                 tickFormatter={(value) => {
                   const date = new Date(value);
-                  // Sumar un día para compensar problemas de zona horaria
                   date.setDate(date.getDate() + 1);
                   return date.toLocaleDateString("es-ES", { month: 'short', day: 'numeric' });
                 }}
