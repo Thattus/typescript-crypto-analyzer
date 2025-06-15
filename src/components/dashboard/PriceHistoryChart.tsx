@@ -1,7 +1,5 @@
 
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Card,
@@ -22,6 +20,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useBinanceKlineCache } from "@/hooks/useBinanceCache";
 
 const chartConfig = {
   price: {
@@ -57,26 +56,21 @@ const rangeConfig: Record<string, { interval: string; limit: number }> = {
 const PriceHistoryChart = ({ asset }: PriceHistoryChartProps) => {
   const [range, setRange] = useState<"day" | "week" | "month" | "year">("month");
 
-  const fetchPriceHistory = async () => {
-    const { interval, limit } = rangeConfig[range];
-    const { data, error } = await supabase.functions.invoke('binance-klines', {
-      body: { symbol: assetToSymbol(asset), interval, limit },
-    });
-    if (error) {
-      throw new Error(error.message);
-    }
-    return data;
-  };
+  const { interval, limit } = rangeConfig[range];
+  const symbol = assetToSymbol(asset);
 
-  const { data: chartData, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ['binanceKlines', asset, range],
-    queryFn: fetchPriceHistory,
-    staleTime: 1000 * 60 * 60,
-  });
+  const { 
+    data: chartData, 
+    isLoading, 
+    isError, 
+    error, 
+    refetch, 
+    isFetching 
+  } = useBinanceKlineCache(symbol, interval, limit);
 
   useEffect(() => {
     if (isError) {
-      toast.error(`Error al obtener historial de precios: ${error.message}`);
+      toast.error(`Error al obtener historial de precios: ${error?.message}`);
     }
   }, [isError, error]);
 

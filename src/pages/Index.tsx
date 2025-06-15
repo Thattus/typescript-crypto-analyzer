@@ -1,7 +1,5 @@
 
 import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import Header from "@/components/dashboard/Header";
 import RecommendationCard from "@/components/dashboard/RecommendationCard";
@@ -10,6 +8,7 @@ import PriceHistoryChart from "@/components/dashboard/PriceHistoryChart";
 import WhaleMetricsCards from "@/components/dashboard/WhaleMetricsCards";
 import { useWhaleData } from "@/hooks/useWhaleData";
 import { useAsset } from "@/context/AssetContext";
+import { useBinanceTickerCache } from "@/hooks/useBinanceCache";
 
 const assetToSymbol = (asset: "ETH" | "BTC") =>
   asset === "BTC" ? "BTCUSDT" : "ETHUSDT";
@@ -17,29 +16,26 @@ const assetToSymbol = (asset: "ETH" | "BTC") =>
 const Index = () => {
   const { asset } = useAsset();
 
-  const fetchBinanceData = async () => {
-    const { data, error } = await supabase.functions.invoke('binance-data', {
-      body: { symbol: assetToSymbol(asset) },
-    });
-    if (error) {
-      throw new Error(error.message);
-    }
-    return data;
-  };
-
-  const { data: binanceData, isFetching, isError, error, refetch } = useQuery({
-    queryKey: ['binanceTicker', asset],
-    queryFn: fetchBinanceData,
-    refetchInterval: 30000,
-  });
+  // Use the new optimized cache hook for multiple symbols
+  const { 
+    data: binanceData, 
+    isFetching, 
+    isError, 
+    error, 
+    refetch 
+  } = useBinanceTickerCache(["ETHUSDT", "BTCUSDT"]);
 
   useEffect(() => {
     if (isError) {
-      toast.error(`Error al obtener datos de Binance: ${error.message}`);
+      toast.error(`Error al obtener datos de Binance: ${error?.message}`);
     }
   }, [isError, error]);
 
-  const priceChangePercent = binanceData ? parseFloat(binanceData.priceChangePercent) : null;
+  // Get data for current asset
+  const currentSymbol = assetToSymbol(asset);
+  const currentAssetData = binanceData?.[currentSymbol];
+  
+  const priceChangePercent = currentAssetData ? parseFloat(currentAssetData.priceChangePercent) : null;
   const isPositiveChange = priceChangePercent === null || priceChangePercent >= 0;
 
   const whale = useWhaleData(asset);
@@ -54,7 +50,7 @@ const Index = () => {
         <div className="flex flex-col gap-6 sm:col-span-2 lg:col-span-1">
           <MetricsCards 
             isLoading={isFetching}
-            binanceData={binanceData}
+            binanceData={currentAssetData}
             priceChangePercent={priceChangePercent}
             isPositiveChange={isPositiveChange}
             onRefresh={refetch}
