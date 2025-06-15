@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const chartData = [
   { date: "2025-06-08", price: 3450 },
@@ -48,10 +49,32 @@ const chartConfig = {
 
 const Index = () => {
   const [analysisEnabled, setAnalysisEnabled] = useState({
-    corto: true,
+    corto: {
+      rsi: true,
+      macd: true,
+      movingAverages: true,
+    },
     mediano: true,
     largo: true,
   });
+
+  const getShortTermRecommendation = () => {
+    const { rsi, macd, movingAverages } = analysisEnabled.corto;
+    const enabledCount = [rsi, macd, movingAverages].filter(Boolean).length;
+
+    if (enabledCount === 3) {
+      return { text: 'COMPRA FUERTE', color: 'text-green-700 dark:text-green-300', description: 'Fuerte señal alcista de múltiples indicadores.' };
+    }
+    if (enabledCount === 2) {
+      return { text: 'COMPRAR', color: 'text-green-600 dark:text-green-400', description: 'Momentum alcista a corto plazo.' };
+    }
+    if (enabledCount === 1) {
+      return { text: 'MANTENER', color: 'text-yellow-500 dark:text-yellow-400', description: 'Señales mixtas. Precaución.' };
+    }
+    return { text: 'SIN DATOS', color: 'text-muted-foreground', description: 'Seleccione al menos un indicador.' };
+  };
+
+  const shortTermRec = getShortTermRecommendation();
 
   return (
     <div className="flex flex-col min-h-screen bg-background p-4 sm:p-6 lg:p-8">
@@ -114,21 +137,35 @@ const Index = () => {
               </TabsList>
               <TabsContent value="corto" className="p-4 space-y-4">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-green-600 dark:text-green-400">COMPRAR</p>
+                  <p className={`text-2xl font-bold ${shortTermRec.color}`}>{shortTermRec.text}</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Momentum alcista a corto plazo.
+                    {shortTermRec.description}
                   </p>
                 </div>
-                <div className="pt-4 border-t">
+                <div className="pt-4 border-t space-y-3">
+                  <p className="text-sm font-medium">Análisis Técnico</p>
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="corto-switch" className="flex flex-col">
-                      <span className="font-semibold">Análisis Técnico</span>
-                      <span className="text-xs font-normal text-muted-foreground">RSI, MACD, Medias Móviles</span>
-                    </Label>
-                    <Switch
-                      id="corto-switch"
-                      checked={analysisEnabled.corto}
-                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: !!checked }))}
+                    <Label htmlFor="rsi-check" className="font-normal">RSI</Label>
+                    <Checkbox
+                      id="rsi-check"
+                      checked={analysisEnabled.corto.rsi}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: { ...prev.corto, rsi: !!checked } }))}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="macd-check" className="font-normal">MACD</Label>
+                    <Checkbox
+                      id="macd-check"
+                      checked={analysisEnabled.corto.macd}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: { ...prev.corto, macd: !!checked } }))}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="ma-check" className="font-normal">Medias Móviles</Label>
+                    <Checkbox
+                      id="ma-check"
+                      checked={analysisEnabled.corto.movingAverages}
+                      onCheckedChange={(checked) => setAnalysisEnabled(prev => ({ ...prev, corto: { ...prev.corto, movingAverages: !!checked } }))}
                     />
                   </div>
                 </div>
