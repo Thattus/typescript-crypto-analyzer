@@ -1,5 +1,5 @@
 
-export function constructPrompt(term: string, indicators: Record<string, boolean>): string {
+export function constructPrompt(term: string, indicators: Record<string, boolean>, asset: "ETH" | "BTC" = "ETH"): string {
     const enabledIndicators = Object.keys(indicators).filter(key => indicators[key]);
     if (enabledIndicators.length === 0) {
         return "No indicators selected."
@@ -48,6 +48,7 @@ export function constructPrompt(term: string, indicators: Record<string, boolean
         }
     };
 
+    const assetName = asset === "BTC" ? "Bitcoin (BTC)" : "Ethereum (ETH)";
     const termInfo = termMap[term] || termMap['corto'];
 
     // Solo para 'largo', incluir instrucción explícita del año inicial
@@ -55,7 +56,7 @@ export function constructPrompt(term: string, indicators: Record<string, boolean
         ? `El primer objeto debe tener el campo "año" igual a ${currentYear}, el segundo objeto igual a ${currentYear + 1}, el tercero igual a ${currentYear + 2}.`
         : "";
 
-    return `Eres un analista experto en criptomonedas. Tu tarea es generar un análisis de trading para Ethereum (ETH) para un horizonte de ${termInfo.plazo}, enfocándote en los siguientes indicadores simulados: ${translatedIndicators}.
+    return `Eres un analista experto en criptomonedas. Tu tarea es generar un análisis de trading para ${assetName} para un horizonte de ${termInfo.plazo}, enfocándote en los siguientes indicadores simulados: ${translatedIndicators}.
 
 Para que la simulación sea realista, tus análisis deben ser variados y plausibles. Basa tu recomendación en una interpretación creíble de los indicadores seleccionados.
 

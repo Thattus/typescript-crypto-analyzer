@@ -5,7 +5,7 @@ import { initialAnalysisEnabled, initialRecommendations } from '@/config/recomme
 import { isValidTerm, validateIndicators } from "@/utils/recommendationValidators";
 import { Term, AnalysisEnabled } from "@/types/recommendation";
 
-export const useRecommendation = () => {
+export const useRecommendation = (asset: "ETH" | "BTC") => {
     const [analysisEnabled, setAnalysisEnabled] = useState<AnalysisEnabled>(initialAnalysisEnabled);
     const [recommendations, setRecommendations] = useState(initialRecommendations);
 
@@ -22,14 +22,13 @@ export const useRecommendation = () => {
             return;
         }
 
-        aiRecommendationMutation.mutate({ term, indicators });
-    }, [aiRecommendationMutation]);
+        aiRecommendationMutation.mutate({ term, indicators, asset }); // pasamos asset
+    }, [aiRecommendationMutation, asset]);
 
     useEffect(() => {
-        console.log('Cargando recomendación inicial para corto plazo');
         fetchRecommendation('corto', analysisEnabled.corto);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [asset]);
 
     const handleTabChange = useCallback((value: string) => {
         if (!isValidTerm(value)) {
@@ -40,10 +39,7 @@ export const useRecommendation = () => {
         const term = value as Term;
         const currentTermState = recommendations[term];
         
-        console.log(`Cambiando a tab ${term}, estado actual:`, currentTermState);
-        
         if (!currentTermState.data && !currentTermState.isLoading && !currentTermState.isError) {
-            console.log(`Cargando datos para ${term}`);
             fetchRecommendation(term, analysisEnabled[term]);
         }
     }, [recommendations, analysisEnabled, fetchRecommendation]);
@@ -56,14 +52,12 @@ export const useRecommendation = () => {
 
         const termKey = term as Term;
         const currentIndicators = analysisEnabled[termKey];
-        
+
         if (!(indicator in currentIndicators)) {
             console.error(`Indicador ${indicator} no válido para término ${term}`);
             return;
         }
 
-        console.log(`Cambiando ${indicator} a ${checked} para ${term}`);
-        
         const updatedIndicators = { ...currentIndicators, [indicator]: checked };
         
         setAnalysisEnabled(prev => ({ 

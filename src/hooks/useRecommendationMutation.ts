@@ -14,8 +14,8 @@ type UseRecommendationMutationProps = {
 };
 
 export const useRecommendationMutation = ({ setRecommendations }: UseRecommendationMutationProps) => {
-    return useMutation<RecommendationData, Error, { term: string; indicators: Record<string, boolean> }>({
-        mutationFn: async ({ term, indicators }) => {
+    return useMutation<RecommendationData, Error, { term: string; indicators: Record<string, boolean>; asset: "ETH" | "BTC" }>({
+        mutationFn: async ({ term, indicators, asset }) => {
             if (!isValidTerm(term)) {
                 throw new Error(`Término inválido: ${term}`);
             }
@@ -23,28 +23,22 @@ export const useRecommendationMutation = ({ setRecommendations }: UseRecommendat
                 throw new Error(`Indicadores inválidos para el término: ${term}`);
             }
 
-            console.log(`Solicitando recomendación para ${term} con indicadores:`, indicators);
-            
             const { data, error } = await supabase.functions.invoke('get-ai-recommendation', {
-                body: { term, indicators },
+                body: { term, indicators, asset }, // pasamos asset
             });
             
             if (error) {
-                console.error(`Error en función edge para ${term}:`, error);
                 throw new Error(error.message || 'Error desconocido en la función');
             }
 
             if (!validateRecommendationData(data)) {
-                console.error(`Datos de respuesta inválidos para ${term}:`, data);
                 throw new Error('Formato de respuesta inválido del servidor');
             }
 
-            console.log(`Recomendación recibida para ${term}:`, data);
             return data;
         },
         onMutate: (variables) => {
             if (!isValidTerm(variables.term)) return;
-            console.log(`Iniciando análisis para ${variables.term}`);
             setRecommendations(prev => ({
                 ...prev,
                 [variables.term]: { 
@@ -56,7 +50,6 @@ export const useRecommendationMutation = ({ setRecommendations }: UseRecommendat
         },
         onSuccess: (data, variables) => {
             if (!isValidTerm(variables.term)) return;
-            console.log(`Análisis completado exitosamente para ${variables.term}`);
             setRecommendations(prev => ({
                 ...prev,
                 [variables.term]: { 
@@ -68,7 +61,6 @@ export const useRecommendationMutation = ({ setRecommendations }: UseRecommendat
         },
         onError: (error, variables) => {
             if (!isValidTerm(variables.term)) return;
-            console.error(`Error en análisis para ${variables.term}:`, error);
             setRecommendations(prev => ({
                 ...prev,
                 [variables.term]: { 

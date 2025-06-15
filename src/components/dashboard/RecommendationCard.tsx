@@ -11,6 +11,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import { useAsset } from "@/context/AssetContext";
 import { useRecommendation } from "@/hooks/useRecommendation";
 import AnalysisDisplay from "./AnalysisDisplay";
 import AnalysisSwitches from "./AnalysisSwitches";
@@ -32,7 +33,8 @@ const largoSwitches = [
 ];
 
 const RecommendationCard = () => {
-    const { recommendations, analysisEnabled, handleTabChange, handleSwitchChange } = useRecommendation();
+    const { asset } = useAsset();
+    const { recommendations, analysisEnabled, handleTabChange, handleSwitchChange } = useRecommendation(asset);
 
     return (
         <Card className="bg-primary/10 border-primary sm:col-span-2 lg:col-span-3">

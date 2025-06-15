@@ -37,7 +37,6 @@ function validateAndSanitizeData(data: any[], term: string) {
       const validatedItem: any = { ...item };
       const missingFields = requiredFields.filter(field => !item[field]);
       if (missingFields.length > 0) {
-        console.warn(`Faltan campos en el item: ${missingFields.join(', ')}`, item);
         if (validatedItem[periodKey] === undefined) validatedItem[periodKey] = 0;
         if (!validatedItem.tendencia) validatedItem.tendencia = "Sin datos";
         if (!validatedItem.recomendacion) validatedItem.recomendacion = "MANTENER";
@@ -53,19 +52,19 @@ serve(async (req) => {
   }
 
   try {
-    const { term, indicators } = await req.json();
+    const { term, indicators, asset } = await req.json();
 
-    if (!term || !indicators) {
-      console.error("Missing parameters:", { term, indicators });
-      return createErrorResponse("Faltan los parámetros 'term' e 'indicators'", 400, { details: { term, indicators } });
+    if (!term || !indicators || !asset) {
+      console.error("Missing parameters:", { term, indicators, asset });
+      return createErrorResponse("Faltan los parámetros 'term', 'indicators' y/o 'asset'", 400, { details: { term, indicators, asset } });
     }
 
     if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === "undefined") {
-      console.error('No OPENROUTER_API_KEY found at request time');
       return createErrorResponse("No se encuentra la API KEY de OpenRouter configurada en los secretos.", 500);
     }
 
-    const prompt = constructPrompt(term, indicators);
+    // pasamos el asset dinámico al prompt
+    const prompt = constructPrompt(term, indicators, asset);
 
     if (prompt === "No indicators selected.") {
       const data = [{
@@ -83,18 +82,13 @@ serve(async (req) => {
     let data = JSON.parse(jsonString);
 
     if (!Array.isArray(data)) {
-      console.error("IA response is not an array", { data, jsonString });
       return createErrorResponse("La respuesta de la IA no es un array.", 502, { responseType: typeof data, data, rawJson: jsonString });
     }
 
     const validatedData = validateAndSanitizeData(data, term);
-    
-    console.log("Returning successful response:", validatedData);
     return createJsonResponse(validatedData);
 
   } catch (error) {
-    console.error("Function Error (outer catch):", error, error?.stack);
-    
     if (error.message.includes("JSON")) {
         return createJsonResponse([{
             tendencia: "Sin datos",
@@ -103,7 +97,6 @@ serve(async (req) => {
             error: error.message
         }]);
     }
-    
     return createErrorResponse("Error interno del servidor", 500, {
         details: error.message ?? String(error),
         stack: error?.stack ?? "",
