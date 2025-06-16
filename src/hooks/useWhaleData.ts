@@ -20,15 +20,15 @@ export const useWhaleData = (asset: "ETH" | "BTC" = "ETH") => {
     const timeout = setTimeout(() => {
       if (asset === "ETH") {
         setData({
-          week: 32.1,
-          month: 35.8,
-          year: 30.4,
+          week: 0.0,
+          month: 0.0,
+          year: 0.0,
         });
       } else {
         setData({
-          week: 9.6,
-          month: 10.1,
-          year: 11.4,
+          week: 0.0,
+          month: 0.0,
+          year: 0.0,
         });
       }
       setIsLoading(false);
