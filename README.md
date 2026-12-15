@@ -1,4 +1,4 @@
-# 📈 Trend Whisperer Finance Guru
+# 📈 TypeScript Crypto Analyzer
 
 Panel de trading de criptomonedas (ETH y BTC) en React y TypeScript. Muestra precio, volumen, historial, métricas de ballenas y una recomendación de IA. La interfaz no habla directo con Binance, Etherscan ni OpenRouter: pasa por **Supabase Edge Functions**.
 
@@ -95,7 +95,7 @@ Solo acepta `ETH`. Destino: Etherscan (`ethsupply` y el balance de una direcció
 ## 📁 Estructura del proyecto
 
 ```text
-trend-whisperer-finance-guru/
+typeScript-crypto-analyzer/
 ├── index.html
 ├── vite.config.ts                          # Servidor en el puerto 8080
 ├── src/
