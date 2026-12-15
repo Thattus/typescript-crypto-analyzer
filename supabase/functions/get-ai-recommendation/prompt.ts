@@ -15,6 +15,10 @@ export function constructPrompt(term: string, indicators: Record<string, boolean
         adopcion: "Nivel de Adopción de la Tecnología",
         desarrollo: "Actividad de Desarrollo en el Protocolo",
         tokenomics: "Tokenomics (Economía del Token)",
+        volumeAnalysis: "Análisis de Volumen en Tiempo Real",
+        marketDepth: "Profundidad de Mercado",
+        orderBook: "Libro de Ordenes",
+        priceAction: "Análisis de Acción de Precio"
     };
 
     const translatedIndicators = enabledIndicators.map(i => indicatorMap[i] || i).join(', ');
@@ -23,10 +27,10 @@ export function constructPrompt(term: string, indicators: Record<string, boolean
 
     const termMap: Record<string, any> = {
         corto: {
-            plazo: "corto plazo (próximo día)",
+            plazo: "corto plazo (próximos 5 minutos)",
             periodo: "dia",
             ejemplo: `[
-                { "dia": 1, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Análisis basado en indicadores técnicos para 24h." }
+                { "dia": 1, "tendencia": "Alcista", "recomendacion": "COMPRAR", "justificacion": "Análisis basado en acción de precio y volumen en tiempo real." }
             ]`
         },
         mediano: {
